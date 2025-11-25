@@ -1,0 +1,27 @@
+swagger: '2.0'
+info:
+    title: CS2 Epood API
+    version: 1.0.0
+    description: api projecti jaoks
+paths:
+    /gloves:
+        get:
+            tags:
+                - gloves
+            responses:
+                '200':
+                    description: Returns list of all gloves
+                    schema:
+                        type: array
+                        items:
+                            type: string
+                    examples:
+                        application/json:
+                            - Pandora Gloves
+                            - Hand Wraps
+                            - Hydra Gloves
+                            - Sport Gloves
+            summary: Get all the gloves from API
+            description: |+
+                Returns all gloves that are registered in API
+
