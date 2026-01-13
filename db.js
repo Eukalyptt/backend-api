@@ -26,6 +26,7 @@ const db = {};
 db.Sequelize = Sequelize;
 db.sequelize = sequelize;
 db.items = require('./models/Item.js')(sequelize, DataTypes);
+db.itemTypes = require('./models/ItemType.js')(sequelize, DataTypes);
 
 const sync = (async () => {
     await sequelize.sync({

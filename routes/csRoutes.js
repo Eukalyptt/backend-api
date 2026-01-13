@@ -1,11 +1,18 @@
-const GlovesController = require('../controllers/ItemController.js');
+const ItemController = require('../controllers/ItemController.js');
+const ItemTypeController = require('../controllers/ItemTypeController.js');
 
 module.exports = (app) => {
     app.route('/item')
-        .get(GlovesController.getAll)
-        .post(GlovesController.create);
+        .get(ItemController.getAll)
+        .post(ItemController.create);
     app.route('/item/:ItemID')
-        .get(GlovesController.getByID)
-        .delete(GlovesController.deleteByID)
-        .put(GlovesController.modifyByID);
+        .get(ItemController.getByID)
+        .delete(ItemController.deleteByID)
+        .put(ItemController.modifyByID);
+    app.route('/item-type')
+        .get(ItemTypeController.getAllItemTypes)
+        .post(ItemTypeController.createItemType);
+    app.route('/item-type/:typeID')
+        .delete(ItemTypeController.deleteItemTypeByID)
+        .put(ItemTypeController.modifyItemTypeByID);
 }

@@ -181,15 +181,19 @@ paths:
                             - Knife
             summary: Get all Item types
         post:
-            responses:
-                '200':
-                    description: New item type successfully added
+            parameters:
+                -
+                    name: body
                     schema:
                         $ref: '#/definitions/new-item-type'
-                    examples:
-                        application/json:
-                            -
-                                ItemTypeName: Knife
+                    in: body
+                    required: true
+            responses:
+                '201':
+                    description: |
+                        data type to be created
+                    schema:
+                        $ref: '#/definitions/new-item-type'
                 '400':
                     description: Missing parameters or wrong data type
                     schema:
@@ -208,6 +212,12 @@ paths:
                     in: path
                     required: true
                     type: string
+                -
+                    name: body
+                    schema:
+                        $ref: '#/definitions/new-item-type'
+                    in: body
+                    required: true
             responses:
                 '200':
                     description: Successfully changed item type parameter
@@ -234,6 +244,12 @@ paths:
                     in: path
                     required: true
                     type: string
+                -
+                    name: body
+                    schema:
+                        type: string
+                    in: body
+                    required: true
             responses:
                 '200':
                     description: Successfully Deleted an item type
