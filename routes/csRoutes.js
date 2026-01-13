@@ -1,5 +1,7 @@
 const ItemController = require('../controllers/ItemController.js');
 const ItemTypeController = require('../controllers/ItemTypeController.js');
+const UserController = require('../controllers/UserController.js');
+const SessionController = require('../controllers/SessionController.js');
 
 module.exports = (app) => {
     app.route('/item')
@@ -15,4 +17,17 @@ module.exports = (app) => {
     app.route('/item-type/:typeID')
         .delete(ItemTypeController.deleteItemTypeByID)
         .put(ItemTypeController.modifyItemTypeByID);
+    app.route('/users')
+        .get(UserController.getAllUsers)
+        .post(UserController.createUser);
+    app.route('/users/:userID')
+        .get(UserController.getUserByID)
+        .delete(UserController.deleteByID)
+        .put(UserController.modifyByID);
+    app.route('/users/by-email/:Email')
+        .get(UserController.getByEmail);
+    app.route('/sessions')
+        .post(SessionController.newSession);
+    app.route('/sessions/logout')
+        .post(SessionController.logout);
 }

@@ -1,4 +1,6 @@
 const { Sequelize, DataTypes } = require('sequelize');
+const session = require('express-session');
+const SequelizeStore = require('connect-session-sequelize')(session.Store);
 
 const sequelize = new Sequelize(
     process.env.DB_NAME,
@@ -21,18 +23,25 @@ async() => {
     }
 }
 
+const sessionStore = new SequelizeStore({
+    db: sequelize,
+    tableName: 'Sessions',
+})
+
 const db = {};
 
 db.Sequelize = Sequelize;
 db.sequelize = sequelize;
 db.items = require('./models/Item.js')(sequelize, DataTypes);
 db.itemTypes = require('./models/ItemType.js')(sequelize, DataTypes);
+db.users = require('./models/User.js')(sequelize, DataTypes);
 
 const sync = (async () => {
+    await sessionStore.sync()
     await sequelize.sync({
         alter: true,
     });
     console.log("DB Synced");
 })
 
-module.exports = { db, sync };
+module.exports = { db, sync, sessionStore };

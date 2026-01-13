@@ -3,8 +3,12 @@ info:
     title: CS2 Epood API
     version: 1.0.0
     description: api projecti jaoks
+consumes:
+    - application/json
+produces:
+    - application/json
 paths:
-    '/Item/{ItemID}':
+    '/item/{ItemID}':
         get:
             tags:
                 - Items
@@ -19,9 +23,7 @@ paths:
                 '200':
                     description: Returns all details of the given Item
                     schema:
-                        type: array
-                        items:
-                            type: string
+                        type: object
                     examples:
                         application/json:
                             Name: Testimis Item
@@ -36,8 +38,7 @@ paths:
                     description: Returns error when Item not found
                     schema:
                         $ref: '#/definitions/error'
-            operationId: ItemID
-            summary: Get full details of a Item
+            summary: Get full details of an Item
             description: Will return all details of a given Item based on ItemID
         put:
             tags:
@@ -65,18 +66,11 @@ paths:
                     description: Returns 400 when one or multiple required parameters are missing
                     schema:
                         $ref: '#/definitions/error'
-                    examples:
-                        application/json:
-                            -
-                                error: 'cannot change info, because some parameter missing.'
                 '404':
-                    description: 'Returns 404 when Item that are to be modified, are not found by the given ItemID'
+                    description: Returns 404 when Item to be modified is not found
                     schema:
                         $ref: '#/definitions/error'
-                    examples:
-                        application/json:
-                            -
-                                error: Item not found
+            summary: Update an Item
         delete:
             tags:
                 - Item
@@ -87,47 +81,22 @@ paths:
                     in: path
                     required: true
                     type: string
-                -
-                    name: body
-                    description: ID of Item to be removed
-                    schema:
-                        $ref: '#/definitions/delete-Item'
-                    in: body
-                    required: true
             responses:
                 '204':
-                    description: Returns "No Content" when removal of Item was successful
-                    schema:
-                        $ref: '#/definitions/error'
-                    examples:
-                        application/json:
-                            -
-                                error: No Content
+                    description: No Content
                 '404':
                     description: Returns error when Item with specified ID doesnt exist
                     schema:
                         $ref: '#/definitions/error'
-                    examples:
-                        application/json:
-                            -
-                                error: ID not found
-            summary: Delete a Item from the app
+            summary: Delete an Item
             description: Deletes specified Item
-        parameters:
-            -
-                name: ItemID
-                description: ID for Item
-                in: path
-                required: true
-                type: string
     /item:
         get:
             tags:
                 - Item
             responses:
                 '200':
-                    description: |
-                        Returns a list of Items
+                    description: Returns a list of Items
                     schema:
                         type: array
                         items:
@@ -139,16 +108,14 @@ paths:
                             - Hydra Gloves
                             - Sport Gloves
             summary: Get all the Items from API
-            description: |+
-                Returns all Items that are registered in API
-
+            description: Returns all Items that are registered in API
         post:
             tags:
                 - Item
             parameters:
                 -
                     name: body
-                    description: Item type to be created
+                    description: Item to be created
                     schema:
                         $ref: '#/definitions/new-Item'
                     in: body
@@ -181,6 +148,8 @@ paths:
                             - Knife
             summary: Get all Item types
         post:
+            tags:
+                - item-type
             parameters:
                 -
                     name: body
@@ -189,23 +158,20 @@ paths:
                     in: body
                     required: true
             responses:
-                '201':
-                    description: |
-                        data type to be created
+                '200':
+                    description: New item type successfully added
                     schema:
                         $ref: '#/definitions/new-item-type'
                 '400':
                     description: Missing parameters or wrong data type
                     schema:
                         $ref: '#/definitions/error'
-                    examples:
-                        application/json:
-                            -
-                                error: 'Missing parameters or wrong data type, can be only string'
             summary: Add new item type
             description: Creates a new item type to the db
     '/item-type/{typeID}':
         put:
+            tags:
+                - item-type
             parameters:
                 -
                     name: typeID
@@ -223,56 +189,202 @@ paths:
                     description: Successfully changed item type parameter
                     schema:
                         $ref: '#/definitions/new-item-type'
-                    examples:
-                        application/json:
-                            -
-                                ItemTypeName: UusItemTypeName
                 '400':
                     description: 'Wrong data parameter, can only be string'
                     schema:
                         $ref: '#/definitions/error'
-                    examples:
-                        application/json:
-                            -
-                                error: Can only be string
             summary: Changes item type name
-            description: 'Can change item type name '
         delete:
+            tags:
+                - item-type
             parameters:
                 -
                     name: typeID
                     in: path
                     required: true
                     type: string
-                -
-                    name: body
-                    schema:
-                        type: string
-                    in: body
-                    required: true
             responses:
                 '200':
                     description: Successfully Deleted an item type
                     schema:
                         $ref: '#/definitions/delete-item-type'
-                    examples:
-                        application/json:
-                            -
-                                typeID: 6o
                 '404':
                     description: Type ID not found
                     schema:
                         $ref: '#/definitions/error'
             summary: Deletes Item type
-        parameters:
-            -
-                name: typeID
-                in: path
-                required: true
+    /users:
+        get:
+            tags:
+                - users
+            responses:
+                '200':
+                    description: Returns a list of users
+                    schema:
+                        type: array
+                        items:
+                            $ref: '#/definitions/userPublic'
+                    examples:
+                        application/json:
+                            -
+                                userID: 1
+                                Username: nimi
+                                Email: testing@gmail.com
+            summary: Get a list of Users
+            description: Returns a list of users from API
+        post:
+            tags:
+                - users
+            parameters:
+                -
+                    name: body
+                    description: data to be added upon user creation
+                    schema:
+                        $ref: '#/definitions/user'
+                    in: body
+                    required: true
+            responses:
+                '201':
+                    description: 'Return code 201, if creation of new User was successful'
+                    schema:
+                        $ref: '#/definitions/userPublic'
+                '400':
+                    description: 'Return status 400, if one or multiple parameters are missing'
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Add new user
+            description: Adds a new user to the list
+    '/users/{userID}':
+        get:
+            tags:
+                - users
+            parameters:
+                -
+                    name: userID
+                    in: path
+                    required: true
+                    type: string
+            responses:
+                '200':
+                    description: Returns full details of a given id User
+                    schema:
+                        $ref: '#/definitions/userPublic'
+                '400':
+                    description: Invalid userID
+                    schema:
+                        $ref: '#/definitions/error'
+                '404':
+                    description: User was not found
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Get full details of a user
+        put:
+            tags:
+                - users
+            parameters:
+                -
+                    name: userID
+                    in: path
+                    required: true
+                    type: string
+                -
+                    name: body
+                    schema:
+                        $ref: '#/definitions/user'
+                    in: body
+                    required: true
+            responses:
+                '200':
+                    description: user has been updated
+                    schema:
+                        $ref: '#/definitions/userPublic'
+                '400':
+                    description: One or multiple parameters are missing
+                    schema:
+                        $ref: '#/definitions/error'
+                '404':
+                    description: User not found
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Update a User
+        delete:
+            tags:
+                - users
+            parameters:
+                -
+                    name: userID
+                    in: path
+                    required: true
+                    type: string
+            responses:
+                '204':
+                    description: No Content
+                '404':
+                    description: User not found
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Delete specific userid
+    '/users/by-email/{Email}':
+        get:
+            tags:
+                - users
+            parameters:
+                -
+                    name: Email
+                    in: path
+                    required: true
+                    type: string
+            responses:
+                '200':
+                    description: success
+                    schema:
+                        $ref: '#/definitions/userPublic'
+                '404':
+                    description: User not found
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Get user by email
+    /sessions:
+        post:
+            tags:
+                - sessions
+            parameters:
+                -
+                    name: body
+                    schema:
+                        $ref: '#/definitions/sessionLoginRequest'
+                    in: body
+                    required: true
+            responses:
+                '200':
+                    description: Logged in successfully
+                    schema:
+                        $ref: '#/definitions/sessionLoginResponse'
+                '400':
+                    description: Missing parameters
+                    schema:
+                        $ref: '#/definitions/error'
+                '401':
+                    description: Invalid credentials
+                    schema:
+                        $ref: '#/definitions/error'
+                '409':
+                    description: Already logged in
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Login (create session)
+    /sessions/logout:
+        post:
+            tags:
+                - sessions
+            responses:
+                '401':
+                    description: logged out or unauthorized
+                    schema:
+                        $ref: '#/definitions/sessionLoginResponse'
+            summary: Logout (destroy session)
 definitions:
     error:
-        title: Root Type for error
-        description: ''
         type: object
         properties:
             error:
@@ -280,18 +392,13 @@ definitions:
         example:
             error: Error message
     delete-Item:
-        title: Root Type for delete-Item
-        description: ''
         type: object
         properties:
             ItemID:
-                description: ''
                 type: string
         example:
             ItemID: 5c545a29-cec3-11f0-b43f-901b0eec5991
     new-Item:
-        title: Root Type for new-Item
-        description: ''
         required:
             - Collection
             - Condition
@@ -313,36 +420,67 @@ definitions:
             Rarity:
                 type: string
             ReleaseYear:
-                description: ''
                 type: integer
             ItemType:
-                description: ''
                 type: string
-        example:
-            Name: NewItemName
-            Description: NewSimpleDescription
-            Condition: NewConditionType
-            Collection: NewCollection
-            Rarity: NewRarity
-            ReleaseYear: 2025
-            ItemType: ItemType
     new-item-type:
-        description: ''
         required:
             - ItemTypeName
         type: object
         properties:
             ItemTypeName:
-                description: ''
                 type: string
     delete-item-type:
-        description: ''
         required:
             - typeID
         type: object
         properties:
             typeID:
-                description: ''
                 type: string
-        example:
-            typeID: od2
+    user:
+        description: User payload for create/update (includes Password)
+        required:
+            - Username
+            - Email
+            - Password
+        type: object
+        properties:
+            userID:
+                type: string
+            Username:
+                type: string
+            Email:
+                type: string
+            Password:
+                type: string
+    userPublic:
+        description: User returned to clients (no Password)
+        type: object
+        properties:
+            userID:
+                type: string
+            Username:
+                type: string
+            Email:
+                type: string
+    sessionLoginRequest:
+        required:
+            - Email
+            - Password
+        type: object
+        properties:
+            Email:
+                type: string
+            Password:
+                type: string
+    sessionLoginResponse:
+        type: object
+        properties:
+            ok:
+                type: boolean
+            userID:
+                type: string
+            Username:
+                type: string
+            Email:
+                type: string
