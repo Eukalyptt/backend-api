@@ -4,24 +4,329 @@ info:
     version: 1.0.0
     description: api projecti jaoks
 paths:
-    /gloves:
+    '/Item/{ItemID}':
         get:
             tags:
-                - gloves
+                - Items
+            parameters:
+                -
+                    name: ItemID
+                    description: ID of Item
+                    in: path
+                    required: true
+                    type: string
             responses:
                 '200':
-                    description: Returns list of all gloves
+                    description: Returns all details of the given Item
                     schema:
                         type: array
                         items:
                             type: string
                     examples:
                         application/json:
-                            - Pandora Gloves
+                            Name: Testimis Item
+                            Description: haha nice
+                            Condition: Uus
+                            Collection: Example collection
+                            Rarity: Punane
+                            ReleaseYear: 2025
+                            CreatedAt: '2025-12-01T16:37:05.000Z'
+                            UpdatedAt: '2025-12-01T16:37:05.000Z'
+                '404':
+                    description: Returns error when Item not found
+                    schema:
+                        $ref: '#/definitions/error'
+            operationId: ItemID
+            summary: Get full details of a Item
+            description: Will return all details of a given Item based on ItemID
+        put:
+            tags:
+                - Item
+            parameters:
+                -
+                    name: ItemID
+                    description: ID of Item
+                    in: path
+                    required: true
+                    type: string
+                -
+                    name: body
+                    description: Contains new data to be changed for the specific Item
+                    schema:
+                        $ref: '#/definitions/new-Item'
+                    in: body
+                    required: true
+            responses:
+                '201':
+                    description: Returns 201 upon successful modification of Item
+                    schema:
+                        $ref: '#/definitions/new-Item'
+                '400':
+                    description: Returns 400 when one or multiple required parameters are missing
+                    schema:
+                        $ref: '#/definitions/error'
+                    examples:
+                        application/json:
+                            -
+                                error: 'cannot change info, because some parameter missing.'
+                '404':
+                    description: 'Returns 404 when Item that are to be modified, are not found by the given ItemID'
+                    schema:
+                        $ref: '#/definitions/error'
+                    examples:
+                        application/json:
+                            -
+                                error: Item not found
+        delete:
+            tags:
+                - Item
+            parameters:
+                -
+                    name: ItemID
+                    description: ID of Item
+                    in: path
+                    required: true
+                    type: string
+                -
+                    name: body
+                    description: ID of Item to be removed
+                    schema:
+                        $ref: '#/definitions/delete-Item'
+                    in: body
+                    required: true
+            responses:
+                '204':
+                    description: Returns "No Content" when removal of Item was successful
+                    schema:
+                        $ref: '#/definitions/error'
+                    examples:
+                        application/json:
+                            -
+                                error: No Content
+                '404':
+                    description: Returns error when Item with specified ID doesnt exist
+                    schema:
+                        $ref: '#/definitions/error'
+                    examples:
+                        application/json:
+                            -
+                                error: ID not found
+            summary: Delete a Item from the app
+            description: Deletes specified Item
+        parameters:
+            -
+                name: ItemID
+                description: ID for Item
+                in: path
+                required: true
+                type: string
+    /item:
+        get:
+            tags:
+                - Item
+            responses:
+                '200':
+                    description: |
+                        Returns a list of Items
+                    schema:
+                        type: array
+                        items:
+                            type: string
+                    examples:
+                        application/json:
                             - Hand Wraps
+                            - Pandora Gloves
                             - Hydra Gloves
                             - Sport Gloves
-            summary: Get all the gloves from API
+            summary: Get all the Items from API
             description: |+
-                Returns all gloves that are registered in API
+                Returns all Items that are registered in API
 
+        post:
+            tags:
+                - Item
+            parameters:
+                -
+                    name: body
+                    description: Item type to be created
+                    schema:
+                        $ref: '#/definitions/new-Item'
+                    in: body
+                    required: true
+            responses:
+                '201':
+                    description: Send 201 when Items are succesfully added to db
+                    schema:
+                        $ref: '#/definitions/new-Item'
+                '400':
+                    description: 'Missing paramter/-s, please review req. data / payload'
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Add a new Item to app
+            description: Creates a new item with its required details for further usage
+    /item-type:
+        get:
+            tags:
+                - item-type
+            responses:
+                '200':
+                    description: Gets a list of Item types
+                    schema:
+                        type: array
+                        items:
+                            type: string
+                    examples:
+                        application/json:
+                            - Gloves
+                            - Knife
+            summary: Get all Item types
+        post:
+            responses:
+                '200':
+                    description: New item type successfully added
+                    schema:
+                        $ref: '#/definitions/new-item-type'
+                    examples:
+                        application/json:
+                            -
+                                ItemTypeName: Knife
+                '400':
+                    description: Missing parameters or wrong data type
+                    schema:
+                        $ref: '#/definitions/error'
+                    examples:
+                        application/json:
+                            -
+                                error: 'Missing parameters or wrong data type, can be only string'
+            summary: Add new item type
+            description: Creates a new item type to the db
+    '/item-type/{typeID}':
+        put:
+            parameters:
+                -
+                    name: typeID
+                    in: path
+                    required: true
+                    type: string
+            responses:
+                '200':
+                    description: Successfully changed item type parameter
+                    schema:
+                        $ref: '#/definitions/new-item-type'
+                    examples:
+                        application/json:
+                            -
+                                ItemTypeName: UusItemTypeName
+                '400':
+                    description: 'Wrong data parameter, can only be string'
+                    schema:
+                        $ref: '#/definitions/error'
+                    examples:
+                        application/json:
+                            -
+                                error: Can only be string
+            summary: Changes item type name
+            description: 'Can change item type name '
+        delete:
+            parameters:
+                -
+                    name: typeID
+                    in: path
+                    required: true
+                    type: string
+            responses:
+                '200':
+                    description: Successfully Deleted an item type
+                    schema:
+                        $ref: '#/definitions/delete-item-type'
+                    examples:
+                        application/json:
+                            -
+                                typeID: 6o
+                '404':
+                    description: Type ID not found
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Deletes Item type
+        parameters:
+            -
+                name: typeID
+                in: path
+                required: true
+definitions:
+    error:
+        title: Root Type for error
+        description: ''
+        type: object
+        properties:
+            error:
+                type: string
+        example:
+            error: Error message
+    delete-Item:
+        title: Root Type for delete-Item
+        description: ''
+        type: object
+        properties:
+            ItemID:
+                description: ''
+                type: string
+        example:
+            ItemID: 5c545a29-cec3-11f0-b43f-901b0eec5991
+    new-Item:
+        title: Root Type for new-Item
+        description: ''
+        required:
+            - Collection
+            - Condition
+            - Description
+            - Name
+            - Rarity
+            - ReleaseYear
+            - ItemType
+        type: object
+        properties:
+            Name:
+                type: string
+            Description:
+                type: string
+            Condition:
+                type: string
+            Collection:
+                type: string
+            Rarity:
+                type: string
+            ReleaseYear:
+                description: ''
+                type: integer
+            ItemType:
+                description: ''
+                type: string
+        example:
+            Name: NewItemName
+            Description: NewSimpleDescription
+            Condition: NewConditionType
+            Collection: NewCollection
+            Rarity: NewRarity
+            ReleaseYear: 2025
+            ItemType: ItemType
+    new-item-type:
+        description: ''
+        required:
+            - ItemTypeName
+        type: object
+        properties:
+            ItemTypeName:
+                description: ''
+                type: string
+    delete-item-type:
+        description: ''
+        required:
+            - typeID
+        type: object
+        properties:
+            typeID:
+                description: ''
+                type: string
+        example:
+            typeID: od2
