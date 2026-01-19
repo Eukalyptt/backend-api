@@ -6,7 +6,8 @@
   <nav>
     <router-link to="/">Home</router-link> |
     <router-link to="/about">About</router-link> |
-    <router-link to="/item-type">item types</router-link>
+    <router-link to="/item-type">Item Types</router-link> |
+    <router-link to="/item">Items</router-link>
   </nav>
   <router-view/>
 </template>
