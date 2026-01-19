@@ -23,7 +23,7 @@ paths:
                 '200':
                     description: Returns all details of the given Item
                     schema:
-                        type: object
+                        type: string
                     examples:
                         application/json:
                             Name: Testimis Item
@@ -383,6 +383,321 @@ paths:
                     schema:
                         $ref: '#/definitions/sessionLoginResponse'
             summary: Logout (destroy session)
+    '/users/{userID}/comments': {}
+    '/item/{itemID}/comments':
+        get:
+            tags:
+                - comments
+            parameters:
+                -
+                    name: itemID
+                    description: Item ID
+                    in: path
+                    required: true
+                    type: string
+                -
+                    name: page
+                    description: Page number (default 1)
+                    in: query
+                    required: false
+                    type: integer
+                -
+                    name: pageSize
+                    description: Page size (default 20)
+                    in: query
+                    required: false
+                    type: integer
+                -
+                    name: sort
+                    description: Sort order (default newest)
+                    in: query
+                    required: false
+                    type: string
+                    enum:
+                        - newest
+                        - oldest
+            responses:
+                '200':
+                    description: List of comments
+                    schema:
+                        type: array
+                        items:
+                            $ref: '#/definitions/comment'
+                '404':
+                    description: Item not found
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Get comments for an item
+            description: Returns list of comments for a given itemID
+        post:
+            tags:
+                - comments
+            parameters:
+                -
+                    name: itemID
+                    description: Item ID
+                    in: path
+                    required: true
+                    type: string
+                -
+                    name: body
+                    description: Comment payload
+                    schema:
+                        $ref: '#/definitions/new-comment'
+                    in: body
+                    required: true
+            responses:
+                '201':
+                    description: Comment created
+                    schema:
+                        $ref: '#/definitions/comment'
+                '400':
+                    description: Missing or invalid parameters
+                    schema:
+                        $ref: '#/definitions/error'
+                '401':
+                    description: Unauthorized
+                    schema:
+                        $ref: '#/definitions/error'
+                '404':
+                    description: Item not found
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Add comment to an item
+            description: Creates a new comment for the specified item (requires active session)
+    '/users/{userID}/wishlist/{wishlistID}':
+        get:
+            responses:
+                '200':
+                    description: Returns all details of given WishlistID
+                    schema:
+                        type: array
+                        items:
+                            $ref: '#/definitions/new-Item'
+                    examples:
+                        application/json:
+                            -
+                                -
+                                    Name: Pandora gloves
+                                    Description: x
+                                    Condition: x
+                                    Collection: kd36s
+                                    Rarity: tx6j
+                                    ReleaseYear: 65
+                                    ItemType: gloves
+                                -
+                                    Name: Bayonet
+                                    Description: o
+                                    Condition: x
+                                    Collection: 9z6fx
+                                    Rarity: 6tmnvto
+                                    ReleaseYear: 57
+                                    ItemType: knife
+                '404':
+                    description: The wishlist by given ID does not exist
+                    schema:
+                        $ref: '#/definitions/error'
+                    examples:
+                        application/json:
+                            -
+                                error: so2
+            summary: Get The wishlist details by its ID
+        put:
+            parameters:
+                -
+                    name: body
+                    description: add item to the wishlist via itemID
+                    schema:
+                        $ref: '#/definitions/item'
+                    in: body
+                    required: true
+            responses:
+                '200':
+                    description: Modification of the wishlist by its ID was successful
+                    schema:
+                        type: array
+                        items:
+                            $ref: '#/definitions/new-Item'
+                    examples:
+                        application/json:
+                            -
+                                -
+                                    Name: Pandora gloves
+                                    Description: x
+                                    Condition: x
+                                    Collection: kd36s
+                                    Rarity: tx6j
+                                    ReleaseYear: 65
+                                    ItemType: gloves
+                                -
+                                    Name: Bayonet
+                                    Description: o
+                                    Condition: x
+                                    Collection: 9z6fx
+                                    Rarity: 6tmnvto
+                                    ReleaseYear: 57
+                                    ItemType: knife
+                '400':
+                    description: The required parameters were not filled correctly
+                    schema:
+                        $ref: '#/definitions/error'
+                    examples:
+                        application/json:
+                            -
+                                error: ''
+                '404':
+                    description: The item was not found
+                    schema:
+                        $ref: '#/definitions/error'
+                    examples:
+                        application/json:
+                            -
+                                error: ''
+            summary: Modify wishlist
+        delete:
+            responses:
+                '204':
+                    description: Successful deletion of the wishlist by given ID
+                    schema:
+                        type: string
+                    examples:
+                        application/json:
+                            - qz4
+                '404':
+                    description: There is no wishlist to DELETE
+                    schema:
+                        $ref: '#/definitions/error'
+                    examples:
+                        application/json:
+                            -
+                                error: e3rg
+            summary: Deletion of the wishlist
+        parameters:
+            -
+                name: userID
+                in: path
+                required: true
+                type: string
+            -
+                name: wishlistID
+                in: path
+                required: true
+                type: string
+    '/users/{userID}/wishlist':
+        get:
+            responses:
+                '200':
+                    description: List of all the wishlists IDs
+                    schema:
+                        type: array
+                        items:
+                            type: string
+                    examples:
+                        application/json:
+                            -
+                                - d345
+                                - 3erg
+                                - adtew32
+                '404':
+                    description: There are no wishlist at the current moment
+                    schema:
+                        $ref: '#/definitions/error'
+                    examples:
+                        application/json:
+                            -
+                                error: 3erg
+            summary: GET all the wishlists from the api
+        post:
+            responses:
+                '201':
+                    description: Creation of The Wishlist
+                    schema:
+                        $ref: '#/definitions/new-wishlist'
+                    examples:
+                        application/json:
+                            -
+                                WishlistID: 3erg
+                '400':
+                    description: Wish list has already been created
+                    schema:
+                        $ref: '#/definitions/error'
+                    examples:
+                        application/json:
+                            -
+                                error: ''
+            summary: Create a new wishlist
+        parameters:
+            -
+                name: userID
+                in: path
+                required: true
+                type: string
+    '/item/{itemID}/comments/{commentID}':
+        put:
+            tags:
+                - comments
+            parameters:
+                -
+                    name: body
+                    description: Updated comment payload
+                    schema:
+                        $ref: '#/definitions/new-comment'
+                    in: body
+                    required: true
+            responses:
+                '200':
+                    description: Comment updated
+                    schema:
+                        $ref: '#/definitions/comment'
+                '400':
+                    description: Missing or invalid parameters
+                    schema:
+                        $ref: '#/definitions/error'
+                '401':
+                    description: Unauthorized
+                    schema:
+                        $ref: '#/definitions/error'
+                '403':
+                    description: Forbidden (not comment owner)
+                    schema:
+                        $ref: '#/definitions/error'
+                '404':
+                    description: Item or comment not found
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Update comment on an item
+            description: Updates a specific comment (requires active session and ownership)
+        delete:
+            tags:
+                - comments
+            responses:
+                '204':
+                    description: No Content
+                '401':
+                    description: Unauthorized
+                    schema:
+                        $ref: '#/definitions/error'
+                '403':
+                    description: Forbidden (not comment owner)
+                    schema:
+                        $ref: '#/definitions/error'
+                '404':
+                    description: Item or comment not found
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Delete comment on an item
+            description: Deletes a specific comment (requires active session and ownership)
+        parameters:
+            -
+                name: itemID
+                in: path
+                required: true
+                type: string
+            -
+                name: commentID
+                in: path
+                required: true
+                type: string
 definitions:
     error:
         type: object
@@ -483,4 +798,61 @@ definitions:
             Username:
                 type: string
             Email:
+                type: string
+    new-wishlist:
+        description: ''
+        required:
+            - WishlistID
+            - UserID
+        type: object
+        properties:
+            WishlistID:
+                description: ''
+                type: string
+            Item:
+                description: ''
+                type: array
+                items:
+                    type: string
+            UserID:
+                description: ''
+                type: string
+    new-comment:
+        description: ''
+        required:
+            - content
+        type: object
+        properties:
+            content:
+                description: ''
+                type: string
+    comment:
+        description: ''
+        required:
+            - commentID
+            - content
+            - itemID
+            - userID
+        type: object
+        properties:
+            commentID:
+                description: ''
+                type: string
+            userID:
+                description: ''
+                type: string
+            itemID:
+                description: ''
+                type: string
+            content:
+                description: ''
+                type: string
+    item:
+        description: ''
+        required:
+            - itemID
+        type: object
+        properties:
+            itemID:
+                description: ''
                 type: string

@@ -30,11 +30,19 @@ const sessionStore = new SequelizeStore({
 
 const db = {};
 
-db.Sequelize = Sequelize;
 db.sequelize = sequelize;
 db.items = require('./models/Item.js')(sequelize, DataTypes);
 db.itemTypes = require('./models/ItemType.js')(sequelize, DataTypes);
 db.users = require('./models/User.js')(sequelize, DataTypes);
+db.comments = require('./models/Comment.js')(sequelize, DataTypes);
+
+// associations
+db.comments.belongsTo(db.items, { foreignKey: 'ItemID'});
+db.items.hasMany(db.comments, { foreignKey: 'ItemID'});
+db.comments.belongsTo(db.users, { foreignKey: 'userID'});
+db.users.hasMany(db.comments, { foreignKey: 'userID'});
+db.items.belongsTo(db.itemTypes, { foreignKey: 'ItemType', targetKey: 'ItemType', as: 'itemType'});
+db.itemTypes.hasMany(db.items, { foreignKey: 'ItemType', sourceKey: 'ItemType', as: 'items'});
 
 const sync = (async () => {
     await sessionStore.sync()

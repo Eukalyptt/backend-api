@@ -4,11 +4,15 @@ module.exports = (sequelize, DataTypes) => {
             ItemID: {
                 type: DataTypes.UUID,
                 primaryKey: true,
-                defaultValue: DataTypes.UUID
+                allowNull: false,
             },
             ItemType: {
                 type: DataTypes.STRING,
                 allowNull: false,
+                references: {
+                    model: 'ItemTypes',
+                    key: 'ItemType',
+                }
             },
             Collection: {
                 type: DataTypes.STRING,

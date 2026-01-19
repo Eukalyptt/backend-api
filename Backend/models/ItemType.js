@@ -1,14 +1,15 @@
 module.exports = (sequelize, DataTypes) => {
     const ItemType = sequelize.define(
-        'Item Type', {
+        'ItemType', {
             typeID: {
                 type: DataTypes.UUID,
                 primaryKey: true,
-                defaultValue: DataTypes.UUID
+                allowNull: false,
             },
             ItemType: {
                 type: DataTypes.STRING,
                 allowNull: false,
+                unique: true,
             }
         }
     ) 

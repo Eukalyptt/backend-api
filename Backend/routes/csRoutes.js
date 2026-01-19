@@ -2,6 +2,7 @@ const ItemController = require('../controllers/ItemController.js');
 const ItemTypeController = require('../controllers/ItemTypeController.js');
 const UserController = require('../controllers/UserController.js');
 const SessionController = require('../controllers/SessionController.js');
+const CommentsController = require('../controllers/CommentsController.js');
 
 module.exports = (app) => {
     app.route('/item')
@@ -30,4 +31,10 @@ module.exports = (app) => {
         .post(SessionController.newSession);
     app.route('/sessions/logout')
         .post(SessionController.logout);
+    app.route('/item/:itemID/comments')
+        .get(CommentsController.getByItemID)
+        .post(CommentsController.createForItem);
+    app.route('/item/:itemID/comments/:commentID')
+        .put(CommentsController.modifyByID)
+        .delete(CommentsController.deleteByID);
 }
