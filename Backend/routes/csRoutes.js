@@ -3,6 +3,7 @@ const ItemTypeController = require('../controllers/ItemTypeController.js');
 const UserController = require('../controllers/UserController.js');
 const SessionController = require('../controllers/SessionController.js');
 const CommentsController = require('../controllers/CommentsController.js');
+const WishlistController = require('../controllers/WishlistController.js');
 
 module.exports = (app) => {
     app.route('/item')
@@ -37,4 +38,15 @@ module.exports = (app) => {
     app.route('/item/:itemID/comments/:commentID')
         .put(CommentsController.modifyByID)
         .delete(CommentsController.deleteByID);
+        app.route('/users/:userID/wishlist')
+        .post(WishlistController.createForUser)
+        .get(WishlistController.getAllForUser);
+    app.route('/users/:userID/wishlist/:wishlistID')
+        .get(WishlistController.getByID)
+        .delete(WishlistController.deleteByID)
+        .put(WishlistController.updateWishlist);
+    app.route('/users/:userID/wishlist/:wishlistID/items')
+        .post(WishlistController.addItem);
+    app.route('/users/:userID/wishlist/:wishlistID/items/:itemID')
+        .delete(WishlistController.removeItem);
 }

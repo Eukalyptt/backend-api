@@ -35,6 +35,8 @@ db.items = require('./models/Item.js')(sequelize, DataTypes);
 db.itemTypes = require('./models/ItemType.js')(sequelize, DataTypes);
 db.users = require('./models/User.js')(sequelize, DataTypes);
 db.comments = require('./models/Comment.js')(sequelize, DataTypes);
+db.wishlist = require('./models/Wishlist.js')(sequelize, DataTypes);
+
 
 // associations
 db.comments.belongsTo(db.items, { foreignKey: 'ItemID'});
