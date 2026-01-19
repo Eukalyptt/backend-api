@@ -9,6 +9,7 @@ module.exports = (sequelize, DataTypes) => {
             Username: {
                 type: DataTypes.STRING,
                 allowNull: false,
+                unique: true,
             },
             Password: {
                 type: DataTypes.STRING,
@@ -20,6 +21,7 @@ module.exports = (sequelize, DataTypes) => {
                 validate: {
                     isEmail: true,
                 },
+                unique: true,
             }
         }
     ) 
