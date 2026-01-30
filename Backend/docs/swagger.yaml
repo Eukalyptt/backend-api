@@ -1,845 +1,903 @@
 swagger: '2.0'
 info:
-  title: CS2 Epood API
-  version: 1.0.0
-  description: api projecti jaoks
+    title: CS2 Epood API
+    version: 1.0.0
+    description: api projecti jaoks
 consumes:
-  - application/json
+    - application/json
 produces:
-  - application/json
-
+    - application/json
 paths:
-  '/item/{ItemID}':
-    get:
-      tags:
-        - Items
-      parameters:
-        - name: ItemID
-          description: ID of Item
-          in: path
-          required: true
-          type: string
-      responses:
-        '200':
-          description: Returns all details of the given Item
-          schema:
-            type: string
-          examples:
-            application/json:
-              Name: Testimis Item
-              Description: haha nice
-              Condition: Uus
-              Collection: Example collection
-              Rarity: Punane
-              ReleaseYear: 2025
-              CreatedAt: '2025-12-01T16:37:05.000Z'
-              UpdatedAt: '2025-12-01T16:37:05.000Z'
-        '404':
-          description: Returns error when Item not found
-          schema:
-            $ref: '#/definitions/error'
-      summary: Get full details of an Item
-      description: Will return all details of a given Item based on ItemID
-    put:
-      tags:
-        - Item
-      parameters:
-        - name: ItemID
-          description: ID of Item
-          in: path
-          required: true
-          type: string
-        - name: body
-          description: Contains new data to be changed for the specific Item
-          schema:
-            $ref: '#/definitions/new-Item'
-          in: body
-          required: true
-      responses:
-        '201':
-          description: Returns 201 upon successful modification of Item
-          schema:
-            $ref: '#/definitions/new-Item'
-        '400':
-          description: Returns 400 when one or multiple required parameters are missing
-          schema:
-            $ref: '#/definitions/error'
-        '404':
-          description: Returns 404 when Item to be modified is not found
-          schema:
-            $ref: '#/definitions/error'
-      summary: Update an Item
-    delete:
-      tags:
-        - Item
-      parameters:
-        - name: ItemID
-          description: ID of Item
-          in: path
-          required: true
-          type: string
-      responses:
-        '204':
-          description: No Content
-        '404':
-          description: Returns error when Item with specified ID doesnt exist
-          schema:
-            $ref: '#/definitions/error'
-      summary: Delete an Item
-      description: Deletes specified Item
-
-  /item:
-    get:
-      tags:
-        - Item
-      responses:
-        '200':
-          description: Returns a list of Items
-          schema:
-            type: array
-            items:
-              type: string
-          examples:
-            application/json:
-              - Hand Wraps
-              - Pandora Gloves
-              - Hydra Gloves
-              - Sport Gloves
-      summary: Get all the Items from API
-      description: Returns all Items that are registered in API
-    post:
-      tags:
-        - Item
-      parameters:
-        - name: body
-          description: Item to be created
-          schema:
-            $ref: '#/definitions/new-Item'
-          in: body
-          required: true
-      responses:
-        '201':
-          description: Send 201 when Items are succesfully added to db
-          schema:
-            $ref: '#/definitions/new-Item'
-        '400':
-          description: 'Missing paramter/-s, please review req. data / payload'
-          schema:
-            $ref: '#/definitions/error'
-      summary: Add a new Item to app
-      description: Creates a new item with its required details for further usage
-
-  /item-type:
-    get:
-      tags:
-        - item-type
-      responses:
-        '200':
-          description: Gets a list of Item types
-          schema:
-            type: array
-            items:
-              type: string
-          examples:
-            application/json:
-              - Gloves
-              - Knife
-      summary: Get all Item types
-    post:
-      tags:
-        - item-type
-      parameters:
-        - name: body
-          schema:
-            $ref: '#/definitions/new-item-type'
-          in: body
-          required: true
-      responses:
-        '200':
-          description: New item type successfully added
-          schema:
-            $ref: '#/definitions/new-item-type'
-        '400':
-          description: Missing parameters or wrong data type
-          schema:
-            $ref: '#/definitions/error'
-      summary: Add new item type
-      description: Creates a new item type to the db
-
-  '/item-type/{typeID}':
-    put:
-      tags:
-        - item-type
-      parameters:
-        - name: typeID
-          in: path
-          required: true
-          type: string
-        - name: body
-          schema:
-            $ref: '#/definitions/new-item-type'
-          in: body
-          required: true
-      responses:
-        '200':
-          description: Successfully changed item type parameter
-          schema:
-            $ref: '#/definitions/new-item-type'
-        '400':
-          description: 'Wrong data parameter, can only be string'
-          schema:
-            $ref: '#/definitions/error'
-      summary: Changes item type name
-    delete:
-      tags:
-        - item-type
-      parameters:
-        - name: typeID
-          in: path
-          required: true
-          type: string
-      responses:
-        '200':
-          description: Successfully Deleted an item type
-          schema:
-            $ref: '#/definitions/delete-item-type'
-        '404':
-          description: Type ID not found
-          schema:
-            $ref: '#/definitions/error'
-      summary: Deletes Item type
-
-  /users:
-    get:
-      tags:
-        - users
-      responses:
-        '200':
-          description: Returns a list of users
-          schema:
-            type: array
-            items:
-              $ref: '#/definitions/userPublic'
-          examples:
-            application/json:
-              - userID: 1
-                Username: nimi
-                Email: testing@gmail.com
-      summary: Get a list of Users
-      description: Returns a list of users from API
-    post:
-      tags:
-        - users
-      parameters:
-        - name: body
-          description: data to be added upon user creation
-          schema:
-            $ref: '#/definitions/user'
-          in: body
-          required: true
-      responses:
-        '201':
-          description: 'Return code 201, if creation of new User was successful'
-          schema:
-            $ref: '#/definitions/userPublic'
-        '400':
-          description: 'Return status 400, if one or multiple parameters are missing'
-          schema:
-            $ref: '#/definitions/error'
-      summary: Add new user
-      description: Adds a new user to the list
-
-  '/users/{userID}':
-    get:
-      tags:
-        - users
-      parameters:
-        - name: userID
-          in: path
-          required: true
-          type: string
-      responses:
-        '200':
-          description: Returns full details of a given id User
-          schema:
-            $ref: '#/definitions/userPublic'
-        '400':
-          description: Invalid userID
-          schema:
-            $ref: '#/definitions/error'
-        '404':
-          description: User was not found
-          schema:
-            $ref: '#/definitions/error'
-      summary: Get full details of a user
-    put:
-      tags:
-        - users
-      parameters:
-        - name: userID
-          in: path
-          required: true
-          type: string
-        - name: body
-          schema:
-            $ref: '#/definitions/user'
-          in: body
-          required: true
-      responses:
-        '200':
-          description: user has been updated
-          schema:
-            $ref: '#/definitions/userPublic'
-        '400':
-          description: One or multiple parameters are missing
-          schema:
-            $ref: '#/definitions/error'
-        '404':
-          description: User not found
-          schema:
-            $ref: '#/definitions/error'
-      summary: Update a User
-    delete:
-      tags:
-        - users
-      parameters:
-        - name: userID
-          in: path
-          required: true
-          type: string
-      responses:
-        '204':
-          description: No Content
-        '404':
-          description: User not found
-          schema:
-            $ref: '#/definitions/error'
-      summary: Delete specific userid
-
-  '/users/by-email/{Email}':
-    get:
-      tags:
-        - users
-      parameters:
-        - name: Email
-          in: path
-          required: true
-          type: string
-      responses:
-        '200':
-          description: success
-          schema:
-            $ref: '#/definitions/userPublic'
-        '404':
-          description: User not found
-          schema:
-            $ref: '#/definitions/error'
-      summary: Get user by email
-
-  /sessions:
-    post:
-      tags:
-        - sessions
-      parameters:
-        - name: body
-          schema:
-            $ref: '#/definitions/sessionLoginRequest'
-          in: body
-          required: true
-      responses:
-        '200':
-          description: Logged in successfully
-          schema:
-            $ref: '#/definitions/sessionLoginResponse'
-        '400':
-          description: Missing parameters
-          schema:
-            $ref: '#/definitions/error'
-        '401':
-          description: Invalid credentials
-          schema:
-            $ref: '#/definitions/error'
-        '409':
-          description: Already logged in
-          schema:
-            $ref: '#/definitions/error'
-      summary: Login (create session)
-
-  /sessions/logout:
-    post:
-      tags:
-        - sessions
-      responses:
-        '401':
-          description: logged out or unauthorized
-          schema:
-            $ref: '#/definitions/sessionLoginResponse'
-      summary: Logout (destroy session)
-
-  '/users/{userID}/comments': {}
-
-  '/item/{itemID}/comments':
-    get:
-      tags:
-        - comments
-      parameters:
-        - name: itemID
-          description: Item ID
-          in: path
-          required: true
-          type: string
-        - name: page
-          description: Page number (default 1)
-          in: query
-          required: false
-          type: integer
-        - name: pageSize
-          description: Page size (default 20)
-          in: query
-          required: false
-          type: integer
-        - name: sort
-          description: Sort order (default newest)
-          in: query
-          required: false
-          type: string
-          enum:
-            - newest
-            - oldest
-      responses:
-        '200':
-          description: List of comments
-          schema:
-            type: array
-            items:
-              $ref: '#/definitions/comment'
-        '404':
-          description: Item not found
-          schema:
-            $ref: '#/definitions/error'
-      summary: Get comments for an item
-      description: Returns list of comments for a given itemID
-    post:
-      tags:
-        - comments
-      parameters:
-        - name: itemID
-          description: Item ID
-          in: path
-          required: true
-          type: string
-        - name: body
-          description: Comment payload
-          schema:
-            $ref: '#/definitions/new-comment'
-          in: body
-          required: true
-      responses:
-        '201':
-          description: Comment created
-          schema:
-            $ref: '#/definitions/comment'
-        '400':
-          description: Missing or invalid parameters
-          schema:
-            $ref: '#/definitions/error'
-        '401':
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/error'
-        '404':
-          description: Item not found
-          schema:
-            $ref: '#/definitions/error'
-      summary: Add comment to an item
-      description: Creates a new comment for the specified item (requires active session)
-
-  '/users/{userID}/wishlist':
-    get:
-      tags:
-        - wishlist
-      parameters:
-        - name: userID
-          in: path
-          required: true
-          type: string
-      responses:
-        '200':
-          description: Returns the user's wishlist items (or empty array if none)
-          schema:
-            type: array
-            items:
-              $ref: '#/definitions/wishlistItem'
-          examples:
-            application/json:
-              - ItemID: '019c0c52-fcac-70f0-9e4a-e32a3359aa567'
-                Name: Pandora gloves
-                Description: x
-                Condition: x
-                Collection: kd36s
-                Rarity: tx6j
-                ReleaseYear: 2025
-                ItemType: gloves
-                addedAt: '2026-01-01T12:00:00.000Z'
-      summary: Get wishlist items for a user
-      description: Returns the items currently in the user's wishlist.
-
-    delete:
-      tags:
-        - wishlist
-      parameters:
-        - name: userID
-          in: path
-          required: true
-          type: string
-      responses:
-        '204':
-          description: Wishlist deleted (or did not exist)
-      summary: Delete wishlist for a user
-      description: Deletes the user's wishlist and all wishlist items.
-
-  '/users/{userID}/wishlist/items':
-    post:
-      tags:
-        - wishlist
-      parameters:
-        - name: userID
-          in: path
-          required: true
-          type: string
-        - name: body
-          in: body
-          required: true
-          schema:
-            $ref: '#/definitions/wishlistAddItemRequest'
-      responses:
-        '201':
-          description: Item added to wishlist
-          schema:
-            $ref: '#/definitions/message'
-          examples:
-            application/json:
-              message: Item added to wishlist
-        '200':
-          description: Item already in wishlist
-          schema:
-            $ref: '#/definitions/message'
-          examples:
-            application/json:
-              message: Item already in wishlist
-        '400':
-          description: itemID is required
-          schema:
-            $ref: '#/definitions/error'
-          examples:
-            application/json:
-              error: itemID is required
-        '404':
-          description: Item not found
-          schema:
-            $ref: '#/definitions/error'
-          examples:
-            application/json:
-              error: Item not found
-      summary: Add item to user's wishlist
-      description: Adds an item to the user's wishlist (creates wishlist if missing).
-
-  '/users/{userID}/wishlist/items/{itemID}':
-    delete:
-      tags:
-        - wishlist
-      parameters:
-        - name: userID
-          in: path
-          required: true
-          type: string
-        - name: itemID
-          in: path
-          required: true
-          type: string
-      responses:
-        '204':
-          description: Item removed from wishlist
-        '404':
-          description: Wishlist not found OR item not found in wishlist
-          schema:
-            $ref: '#/definitions/error'
-          examples:
-            application/json:
-              error: Item not found in wishlist
-      summary: Remove item from user's wishlist
-      description: Removes the given item from the user's wishlist.
-
-  '/item/{itemID}/comments/{commentID}':
-    put:
-      tags:
-        - comments
-      parameters:
-        - name: body
-          description: Updated comment payload
-          schema:
-            $ref: '#/definitions/new-comment'
-          in: body
-          required: true
-      responses:
-        '200':
-          description: Comment updated
-          schema:
-            $ref: '#/definitions/comment'
-        '400':
-          description: Missing or invalid parameters
-          schema:
-            $ref: '#/definitions/error'
-        '401':
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/error'
-        '403':
-          description: Forbidden (not comment owner)
-          schema:
-            $ref: '#/definitions/error'
-        '404':
-          description: Item or comment not found
-          schema:
-            $ref: '#/definitions/error'
-      summary: Update comment on an item
-      description: Updates a specific comment (requires active session and ownership)
-    delete:
-      tags:
-        - comments
-      responses:
-        '204':
-          description: No Content
-        '401':
-          description: Unauthorized
-          schema:
-            $ref: '#/definitions/error'
-        '403':
-          description: Forbidden (not comment owner)
-          schema:
-            $ref: '#/definitions/error'
-        '404':
-          description: Item or comment not found
-          schema:
-            $ref: '#/definitions/error'
-      summary: Delete comment on an item
-      description: Deletes a specific comment (requires active session and ownership)
-    parameters:
-      - name: itemID
-        in: path
-        required: true
-        type: string
-      - name: commentID
-        in: path
-        required: true
-        type: string
-
+    '/item/{ItemID}':
+        get:
+            tags:
+                - Items
+            parameters:
+                -
+                    name: ItemID
+                    description: ID of Item
+                    in: path
+                    required: true
+                    type: string
+            responses:
+                '200':
+                    description: Returns all details of the given Item
+                    schema:
+                        type: string
+                    examples:
+                        application/json:
+                            Name: Testimis Item
+                            Description: haha nice
+                            Condition: Uus
+                            Collection: Example collection
+                            Rarity: Punane
+                            ReleaseYear: 2025
+                            CreatedAt: '2025-12-01T16:37:05.000Z'
+                            UpdatedAt: '2025-12-01T16:37:05.000Z'
+                '404':
+                    description: Returns error when Item not found
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Get full details of an Item
+            description: Will return all details of a given Item based on ItemID
+        put:
+            tags:
+                - Item
+            parameters:
+                -
+                    name: ItemID
+                    description: ID of Item
+                    in: path
+                    required: true
+                    type: string
+                -
+                    name: body
+                    description: Contains new data to be changed for the specific Item
+                    schema:
+                        $ref: '#/definitions/new-Item'
+                    in: body
+                    required: true
+            responses:
+                '201':
+                    description: Returns 201 upon successful modification of Item
+                    schema:
+                        $ref: '#/definitions/new-Item'
+                '400':
+                    description: Returns 400 when one or multiple required parameters are missing
+                    schema:
+                        $ref: '#/definitions/error'
+                '404':
+                    description: Returns 404 when Item to be modified is not found
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Update an Item
+        delete:
+            tags:
+                - Item
+            parameters:
+                -
+                    name: ItemID
+                    description: ID of Item
+                    in: path
+                    required: true
+                    type: string
+            responses:
+                '204':
+                    description: No Content
+                '404':
+                    description: Returns error when Item with specified ID doesnt exist
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Delete an Item
+            description: Deletes specified Item
+    /item:
+        get:
+            tags:
+                - Item
+            responses:
+                '200':
+                    description: Returns a list of Items
+                    schema:
+                        type: array
+                        items:
+                            type: string
+                    examples:
+                        application/json:
+                            - Hand Wraps
+                            - Pandora Gloves
+                            - Hydra Gloves
+                            - Sport Gloves
+            summary: Get all the Items from API
+            description: Returns all Items that are registered in API
+        post:
+            tags:
+                - Item
+            parameters:
+                -
+                    name: body
+                    description: Item to be created
+                    schema:
+                        $ref: '#/definitions/new-Item'
+                    in: body
+                    required: true
+            responses:
+                '201':
+                    description: Send 201 when Items are succesfully added to db
+                    schema:
+                        $ref: '#/definitions/new-Item'
+                '400':
+                    description: 'Missing paramter/-s, please review req. data / payload'
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Add a new Item to app
+            description: Creates a new item with its required details for further usage
+    /item-type:
+        get:
+            tags:
+                - item-type
+            responses:
+                '200':
+                    description: Gets a list of Item types
+                    schema:
+                        type: array
+                        items:
+                            type: string
+                    examples:
+                        application/json:
+                            - Gloves
+                            - Knife
+            summary: Get all Item types
+        post:
+            tags:
+                - item-type
+            parameters:
+                -
+                    name: body
+                    schema:
+                        $ref: '#/definitions/new-item-type'
+                    in: body
+                    required: true
+            responses:
+                '200':
+                    description: New item type successfully added
+                    schema:
+                        $ref: '#/definitions/new-item-type'
+                '400':
+                    description: Missing parameters or wrong data type
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Add new item type
+            description: Creates a new item type to the db
+    '/item-type/{typeID}':
+        put:
+            tags:
+                - item-type
+            parameters:
+                -
+                    name: typeID
+                    in: path
+                    required: true
+                    type: string
+                -
+                    name: body
+                    schema:
+                        $ref: '#/definitions/new-item-type'
+                    in: body
+                    required: true
+            responses:
+                '200':
+                    description: Successfully changed item type parameter
+                    schema:
+                        $ref: '#/definitions/new-item-type'
+                '400':
+                    description: 'Wrong data parameter, can only be string'
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Changes item type name
+        delete:
+            tags:
+                - item-type
+            parameters:
+                -
+                    name: typeID
+                    in: path
+                    required: true
+                    type: string
+            responses:
+                '200':
+                    description: Successfully Deleted an item type
+                    schema:
+                        $ref: '#/definitions/delete-item-type'
+                '404':
+                    description: Type ID not found
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Deletes Item type
+    /users:
+        get:
+            tags:
+                - users
+            responses:
+                '200':
+                    description: Returns a list of users
+                    schema:
+                        type: array
+                        items:
+                            $ref: '#/definitions/userPublic'
+                    examples:
+                        application/json:
+                            -
+                                userID: 1
+                                Username: nimi
+                                Email: testing@gmail.com
+            summary: Get a list of Users
+            description: Returns a list of users from API
+        post:
+            tags:
+                - users
+            parameters:
+                -
+                    name: body
+                    description: data to be added upon user creation
+                    schema:
+                        $ref: '#/definitions/user'
+                    in: body
+                    required: true
+            responses:
+                '201':
+                    description: 'Return code 201, if creation of new User was successful'
+                    schema:
+                        $ref: '#/definitions/userPublic'
+                '400':
+                    description: 'Return status 400, if one or multiple parameters are missing'
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Add new user
+            description: Adds a new user to the list
+    '/users/{userID}':
+        get:
+            tags:
+                - users
+            parameters:
+                -
+                    name: userID
+                    in: path
+                    required: true
+                    type: string
+            responses:
+                '200':
+                    description: Returns full details of a given id User
+                    schema:
+                        $ref: '#/definitions/userPublic'
+                '400':
+                    description: Invalid userID
+                    schema:
+                        $ref: '#/definitions/error'
+                '404':
+                    description: User was not found
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Get full details of a user
+        put:
+            tags:
+                - users
+            parameters:
+                -
+                    name: userID
+                    in: path
+                    required: true
+                    type: string
+                -
+                    name: body
+                    schema:
+                        $ref: '#/definitions/user'
+                    in: body
+                    required: true
+            responses:
+                '200':
+                    description: user has been updated
+                    schema:
+                        $ref: '#/definitions/userPublic'
+                '400':
+                    description: One or multiple parameters are missing
+                    schema:
+                        $ref: '#/definitions/error'
+                '404':
+                    description: User not found
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Update a User
+        delete:
+            tags:
+                - users
+            parameters:
+                -
+                    name: userID
+                    in: path
+                    required: true
+                    type: string
+            responses:
+                '204':
+                    description: No Content
+                '404':
+                    description: User not found
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Delete specific userid
+    '/users/by-email/{Email}':
+        get:
+            tags:
+                - users
+            parameters:
+                -
+                    name: Email
+                    in: path
+                    required: true
+                    type: string
+            responses:
+                '200':
+                    description: success
+                    schema:
+                        $ref: '#/definitions/userPublic'
+                '404':
+                    description: User not found
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Get user by email
+    /sessions:
+        post:
+            tags:
+                - sessions
+            parameters:
+                -
+                    name: body
+                    schema:
+                        $ref: '#/definitions/sessionLoginRequest'
+                    in: body
+                    required: true
+            responses:
+                '200':
+                    description: Logged in successfully
+                    schema:
+                        $ref: '#/definitions/sessionLoginResponse'
+                '400':
+                    description: Missing parameters
+                    schema:
+                        $ref: '#/definitions/error'
+                '401':
+                    description: Invalid credentials
+                    schema:
+                        $ref: '#/definitions/error'
+                '409':
+                    description: Already logged in
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Login (create session)
+    /sessions/logout:
+        post:
+            tags:
+                - sessions
+            responses:
+                '401':
+                    description: logged out or unauthorized
+                    schema:
+                        $ref: '#/definitions/sessionLoginResponse'
+            summary: Logout (destroy session)
+    '/users/{userID}/comments': {}
+    '/item/{itemID}/comments':
+        get:
+            tags:
+                - comments
+            parameters:
+                -
+                    name: itemID
+                    description: Item ID
+                    in: path
+                    required: true
+                    type: string
+                -
+                    name: page
+                    description: Page number (default 1)
+                    in: query
+                    required: false
+                    type: integer
+                -
+                    name: pageSize
+                    description: Page size (default 20)
+                    in: query
+                    required: false
+                    type: integer
+                -
+                    name: sort
+                    description: Sort order (default newest)
+                    in: query
+                    required: false
+                    type: string
+                    enum:
+                        - newest
+                        - oldest
+            responses:
+                '200':
+                    description: List of comments
+                    schema:
+                        type: array
+                        items:
+                            $ref: '#/definitions/comment'
+                '404':
+                    description: Item not found
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Get comments for an item
+            description: Returns list of comments for a given itemID
+        post:
+            tags:
+                - comments
+            parameters:
+                -
+                    name: itemID
+                    description: Item ID
+                    in: path
+                    required: true
+                    type: string
+                -
+                    name: body
+                    description: Comment payload
+                    schema:
+                        $ref: '#/definitions/new-comment'
+                    in: body
+                    required: true
+            responses:
+                '201':
+                    description: Comment created
+                    schema:
+                        $ref: '#/definitions/comment'
+                '400':
+                    description: Missing or invalid parameters
+                    schema:
+                        $ref: '#/definitions/error'
+                '401':
+                    description: Unauthorized
+                    schema:
+                        $ref: '#/definitions/error'
+                '404':
+                    description: Item not found
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Add comment to an item
+            description: Creates a new comment for the specified item (requires active session)
+    '/users/{userID}/wishlist':
+        get:
+            tags:
+                - wishlist
+            parameters:
+                -
+                    name: userID
+                    in: path
+                    required: true
+                    type: string
+            responses:
+                '200':
+                    description: Returns the user's wishlist items (or empty array if none)
+                    schema:
+                        type: array
+                        items:
+                            $ref: '#/definitions/wishlistItem'
+                    examples:
+                        application/json:
+                            -
+                                ItemID: 019c0c52-fcac-70f0-9e4a-e32a3359aa567
+                                Name: Pandora gloves
+                                Description: x
+                                Condition: x
+                                Collection: kd36s
+                                Rarity: tx6j
+                                ReleaseYear: 2025
+                                ItemType: gloves
+                                addedAt: '2026-01-01T12:00:00.000Z'
+            summary: Get wishlist items for a user
+            description: Returns the items currently in the user's wishlist.
+        delete:
+            tags:
+                - wishlist
+            parameters:
+                -
+                    name: userID
+                    in: path
+                    required: true
+                    type: string
+            responses:
+                '204':
+                    description: Wishlist deleted (or did not exist)
+            summary: Delete wishlist for a user
+            description: Deletes the user's wishlist and all wishlist items.
+    '/users/{userID}/wishlist/items':
+        post:
+            tags:
+                - wishlist
+            parameters:
+                -
+                    name: userID
+                    in: path
+                    required: true
+                    type: string
+                -
+                    name: body
+                    schema:
+                        $ref: '#/definitions/wishlistAddItemRequest'
+                    in: body
+                    required: true
+            responses:
+                '200':
+                    description: Item already in wishlist
+                    schema:
+                        $ref: '#/definitions/message'
+                    examples:
+                        application/json:
+                            message: Item already in wishlist
+                '201':
+                    description: Item added to wishlist
+                    schema:
+                        $ref: '#/definitions/message'
+                    examples:
+                        application/json:
+                            message: Item added to wishlist
+                '400':
+                    description: itemID is required
+                    schema:
+                        $ref: '#/definitions/error'
+                    examples:
+                        application/json:
+                            error: itemID is required
+                '404':
+                    description: Item not found
+                    schema:
+                        $ref: '#/definitions/error'
+                    examples:
+                        application/json:
+                            error: Item not found
+            summary: Add item to user's wishlist
+            description: Adds an item to the user's wishlist (creates wishlist if missing).
+    '/users/{userID}/wishlist/items/{itemID}':
+        delete:
+            tags:
+                - wishlist
+            parameters:
+                -
+                    name: userID
+                    in: path
+                    required: true
+                    type: string
+                -
+                    name: itemID
+                    in: path
+                    required: true
+                    type: string
+            responses:
+                '204':
+                    description: Item removed from wishlist
+                '404':
+                    description: Wishlist not found OR item not found in wishlist
+                    schema:
+                        $ref: '#/definitions/error'
+                    examples:
+                        application/json:
+                            error: Item not found in wishlist
+            summary: Remove item from user's wishlist
+            description: Removes the given item from the user's wishlist.
+    /wishlists:
+        get:
+            tags:
+                - wishlist
+            responses:
+                '200':
+                    description: Returns a list of all wishlists
+                    schema:
+                        type: array
+                        items:
+                            $ref: '#/definitions/wishlist'
+                '404':
+                    description: No wishlists found
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Get all wishlists
+            description: Returns all wishlists in the system
+    '/wishlists/{wishlistID}':
+        get:
+            tags:
+                - wishlist
+            parameters:
+                -
+                    name: wishlistID
+                    description: Wishlist ID
+                    in: path
+                    required: true
+                    type: string
+            responses:
+                '200':
+                    description: Returns wishlist by wishlistID
+                    schema:
+                        $ref: '#/definitions/wishlist'
+                '404':
+                    description: Wishlist not found
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Get wishlist by ID
+            description: Returns wishlist info for a given wishlistID
+    '/item/{itemID}/comments/{commentID}':
+        put:
+            tags:
+                - comments
+            parameters:
+                -
+                    name: body
+                    description: Updated comment payload
+                    schema:
+                        $ref: '#/definitions/new-comment'
+                    in: body
+                    required: true
+            responses:
+                '200':
+                    description: Comment updated
+                    schema:
+                        $ref: '#/definitions/comment'
+                '400':
+                    description: Missing or invalid parameters
+                    schema:
+                        $ref: '#/definitions/error'
+                '401':
+                    description: Unauthorized
+                    schema:
+                        $ref: '#/definitions/error'
+                '403':
+                    description: Forbidden (not comment owner)
+                    schema:
+                        $ref: '#/definitions/error'
+                '404':
+                    description: Item or comment not found
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Update comment on an item
+            description: Updates a specific comment (requires active session and ownership)
+        delete:
+            tags:
+                - comments
+            responses:
+                '204':
+                    description: No Content
+                '401':
+                    description: Unauthorized
+                    schema:
+                        $ref: '#/definitions/error'
+                '403':
+                    description: Forbidden (not comment owner)
+                    schema:
+                        $ref: '#/definitions/error'
+                '404':
+                    description: Item or comment not found
+                    schema:
+                        $ref: '#/definitions/error'
+            summary: Delete comment on an item
+            description: Deletes a specific comment (requires active session and ownership)
+        parameters:
+            -
+                name: itemID
+                in: path
+                required: true
+                type: string
+            -
+                name: commentID
+                in: path
+                required: true
+                type: string
 definitions:
-  error:
-    type: object
-    properties:
-      error:
-        type: string
-    example:
-      error: Error message
-
-  delete-Item:
-    type: object
-    properties:
-      ItemID:
-        type: string
-    example:
-      ItemID: 5c545a29-cec3-11f0-b43f-901b0eec5991
-
-  new-Item:
-    required:
-      - Collection
-      - Condition
-      - Description
-      - Name
-      - Rarity
-      - ReleaseYear
-      - ItemType
-    type: object
-    properties:
-      Name:
-        type: string
-      Description:
-        type: string
-      Condition:
-        type: string
-      Collection:
-        type: string
-      Rarity:
-        type: string
-      ReleaseYear:
-        type: integer
-      ItemType:
-        type: string
-
-  new-item-type:
-    required:
-      - ItemTypeName
-    type: object
-    properties:
-      ItemTypeName:
-        type: string
-
-  delete-item-type:
-    required:
-      - typeID
-    type: object
-    properties:
-      typeID:
-        type: string
-
-  user:
-    description: User payload for create/update (includes Password)
-    required:
-      - Username
-      - Email
-      - Password
-    type: object
-    properties:
-      userID:
-        type: string
-      Username:
-        type: string
-      Email:
-        type: string
-      Password:
-        type: string
-
-  userPublic:
-    description: User returned to clients (no Password)
-    type: object
-    properties:
-      userID:
-        type: string
-      Username:
-        type: string
-      Email:
-        type: string
-
-  sessionLoginRequest:
-    required:
-      - Email
-      - Password
-    type: object
-    properties:
-      Email:
-        type: string
-      Password:
-        type: string
-
-  sessionLoginResponse:
-    type: object
-    properties:
-      ok:
-        type: boolean
-      userID:
-        type: string
-      Username:
-        type: string
-      Email:
-        type: string
-
-  new-wishlist:
-    description: ''
-    required:
-      - WishlistID
-      - UserID
-    type: object
-    properties:
-      WishlistID:
+    error:
+        type: object
+        properties:
+            error:
+                type: string
+        example:
+            error: Error message
+    delete-Item:
+        type: object
+        properties:
+            ItemID:
+                type: string
+        example:
+            ItemID: 5c545a29-cec3-11f0-b43f-901b0eec5991
+    new-Item:
+        required:
+            - Collection
+            - Condition
+            - Description
+            - Name
+            - Rarity
+            - ReleaseYear
+            - ItemType
+        type: object
+        properties:
+            Name:
+                type: string
+            Description:
+                type: string
+            Condition:
+                type: string
+            Collection:
+                type: string
+            Rarity:
+                type: string
+            ReleaseYear:
+                type: integer
+            ItemType:
+                type: string
+    new-item-type:
+        required:
+            - ItemTypeName
+        type: object
+        properties:
+            ItemTypeName:
+                type: string
+    delete-item-type:
+        required:
+            - typeID
+        type: object
+        properties:
+            typeID:
+                type: string
+    user:
+        description: User payload for create/update (includes Password)
+        required:
+            - Username
+            - Email
+            - Password
+        type: object
+        properties:
+            userID:
+                type: string
+            Username:
+                type: string
+            Email:
+                type: string
+            Password:
+                type: string
+    userPublic:
+        description: User returned to clients (no Password)
+        type: object
+        properties:
+            userID:
+                type: string
+            Username:
+                type: string
+            Email:
+                type: string
+    sessionLoginRequest:
+        required:
+            - Email
+            - Password
+        type: object
+        properties:
+            Email:
+                type: string
+            Password:
+                type: string
+    sessionLoginResponse:
+        type: object
+        properties:
+            ok:
+                type: boolean
+            userID:
+                type: string
+            Username:
+                type: string
+            Email:
+                type: string
+    new-wishlist:
         description: ''
-        type: string
-      Item:
+        required:
+            - WishlistID
+            - UserID
+        type: object
+        properties:
+            WishlistID:
+                description: ''
+                type: string
+            Item:
+                description: ''
+                type: array
+                items:
+                    type: string
+            UserID:
+                description: ''
+                type: string
+    new-comment:
         description: ''
-        type: array
-        items:
-          type: string
-      UserID:
+        required:
+            - content
+        type: object
+        properties:
+            content:
+                description: ''
+                type: string
+    comment:
         description: ''
-        type: string
-
-  new-comment:
-    description: ''
-    required:
-      - content
-    type: object
-    properties:
-      content:
+        required:
+            - commentID
+            - content
+            - itemID
+            - userID
+        type: object
+        properties:
+            commentID:
+                description: ''
+                type: string
+            userID:
+                description: ''
+                type: string
+            itemID:
+                description: ''
+                type: string
+            content:
+                description: ''
+                type: string
+    item:
         description: ''
-        type: string
-
-  comment:
-    description: ''
-    required:
-      - commentID
-      - content
-      - itemID
-      - userID
-    type: object
-    properties:
-      commentID:
-        description: ''
-        type: string
-      userID:
-        description: ''
-        type: string
-      itemID:
-        description: ''
-        type: string
-      content:
-        description: ''
-        type: string
-
-  item:
-    description: ''
-    required:
-      - itemID
-    type: object
-    properties:
-      itemID:
-        description: ''
-        type: string
-
-  wishlistAddItemRequest:
-    type: object
-    required:
-      - itemID
-    properties:
-      itemID:
-        type: string
-    example:
-      itemID: '019c0c52-fcac-70f0-9e4a-e32a3359aa567'
-
-  wishlistItem:
-    type: object
-    properties:
-      ItemID:
-        type: string
-      Name:
-        type: string
-      Description:
-        type: string
-      Condition:
-        type: string
-      Collection:
-        type: string
-      Rarity:
-        type: string
-      ReleaseYear:
-        type: integer
-      ItemType:
-        type: string
-      addedAt:
-        type: string
-        description: ISO timestamp when the item was added to wishlist
-
-  message:
-    type: object
-    properties:
-      message:
-        type: string
+        required:
+            - itemID
+        type: object
+        properties:
+            itemID:
+                description: ''
+                type: string
+    wishlistAddItemRequest:
+        required:
+            - itemID
+        type: object
+        properties:
+            itemID:
+                type: string
+        example:
+            itemID: 019c0c52-fcac-70f0-9e4a-e32a3359aa567
+    wishlistItem:
+        type: object
+        properties:
+            ItemID:
+                type: string
+            Name:
+                type: string
+            Description:
+                type: string
+            Condition:
+                type: string
+            Collection:
+                type: string
+            Rarity:
+                type: string
+            ReleaseYear:
+                type: integer
+            ItemType:
+                type: string
+            addedAt:
+                description: ISO timestamp when the item was added to wishlist
+                type: string
+    message:
+        type: object
+        properties:
+            message:
+                type: string
+    wishlist:
+        required:
+            - wishlistID
+            - userID
+        type: object
+        properties:
+            wishlistID:
+                description: Wishlist unique identifier
+                type: string
+            userID:
+                description: Owner user ID
+                type: string
+            createdAt:
+                description: ISO timestamp when wishlist was created
+                type: string
+            updatedAt:
+                description: ISO timestamp when wishlist was last updated
+                type: string

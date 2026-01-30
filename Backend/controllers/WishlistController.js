@@ -134,3 +134,15 @@ exports.deleteForUser = async (req, res) => {
 
   return res.status(204).send();
 };
+
+exports.getAllWishlists = async (req, res) => {
+  const wishlists = await db.wishlists.findAll({
+    attributes: ['WishlistID', 'userID'],
+  });
+
+  if (!wishlists.length) {
+    return res.status(404).send({ error: 'No wishlists found' });
+  }
+
+  res.status(200).send(wishlists);
+};

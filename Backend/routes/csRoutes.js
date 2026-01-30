@@ -45,4 +45,10 @@ module.exports = (app) => {
         .post(WishlistController.addItemForUser);
     app.route('/users/:userID/wishlist/items/:itemID')
         .delete(WishlistController.removeItemForUser);
+    app.route('/wishlists')
+        .get(WishlistController.getAllWishlists);
+    app.route('/wishlists/:wishlistID')
+        .get(WishlistController.getByID);
+
+
 }
