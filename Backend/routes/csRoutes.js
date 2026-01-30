@@ -38,15 +38,11 @@ module.exports = (app) => {
     app.route('/item/:itemID/comments/:commentID')
         .put(CommentsController.modifyByID)
         .delete(CommentsController.deleteByID);
-        app.route('/users/:userID/wishlist')
-        .post(WishlistController.createForUser)
-        .get(WishlistController.getAllForUser);
-    app.route('/users/:userID/wishlist/:wishlistID')
-        .get(WishlistController.getByID)
-        .delete(WishlistController.deleteByID)
-        .put(WishlistController.updateWishlist);
-    app.route('/users/:userID/wishlist/:wishlistID/items')
-        .post(WishlistController.addItem);
-    app.route('/users/:userID/wishlist/:wishlistID/items/:itemID')
-        .delete(WishlistController.removeItem);
+    app.route('/users/:userID/wishlist')
+        .get(WishlistController.getForUser)
+        .delete(WishlistController.deleteForUser);
+    app.route('/users/:userID/wishlist/items')
+        .post(WishlistController.addItemForUser);
+    app.route('/users/:userID/wishlist/items/:itemID')
+        .delete(WishlistController.removeItemForUser);
 }

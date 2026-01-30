@@ -35,7 +35,8 @@ db.items = require('./models/Item.js')(sequelize, DataTypes);
 db.itemTypes = require('./models/ItemType.js')(sequelize, DataTypes);
 db.users = require('./models/User.js')(sequelize, DataTypes);
 db.comments = require('./models/Comment.js')(sequelize, DataTypes);
-db.wishlist = require('./models/Wishlist.js')(sequelize, DataTypes);
+db.wishlists = require('./models/Wishlist.js')(sequelize, DataTypes);
+db.wishlistItems = require('./models/WishlistItem.js')(sequelize, DataTypes);
 
 
 // associations
@@ -45,6 +46,13 @@ db.comments.belongsTo(db.users, { foreignKey: 'userID'});
 db.users.hasMany(db.comments, { foreignKey: 'userID'});
 db.items.belongsTo(db.itemTypes, { foreignKey: 'ItemType', targetKey: 'ItemType', as: 'itemType'});
 db.itemTypes.hasMany(db.items, { foreignKey: 'ItemType', sourceKey: 'ItemType', as: 'items'});
+db.users.hasOne(db.wishlists, { foreignKey: "userID" });
+db.wishlists.belongsTo(db.users, { foreignKey: "userID" });
+db.wishlists.hasMany(db.wishlistItems, { foreignKey: "wishlistID", onDelete: "CASCADE" });
+db.wishlistItems.belongsTo(db.wishlists, { foreignKey: "wishlistID" });
+db.items.hasMany(db.wishlistItems, { foreignKey: "itemID" });
+db.wishlistItems.belongsTo(db.items, { foreignKey: "itemID" });
+
 
 const sync = (async () => {
     await sessionStore.sync()
