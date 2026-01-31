@@ -689,6 +689,20 @@ paths:
                 in: path
                 required: true
                 type: string
+    /sessions/me:
+        get:
+            responses:
+                '200':
+                    description: user status
+                    schema:
+                        $ref: '#/definitions/sessionLoginResponse'
+                    examples:
+                        application/json:
+                            ok: true
+                            userID: 019bd737-a2a6-714b-9179-bd6428d43c70
+                            Username: testuser
+                            Email: testuser@gmail.com
+            summary: gets info if user is logged in or not
 definitions:
     error:
         type: object
