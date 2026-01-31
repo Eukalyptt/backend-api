@@ -1,0 +1,33 @@
+:root{
+  --bg: #0b1020;
+  --bg2: #070a14;
+
+  --text: rgba(255,255,255,.92);
+  --muted: rgba(255,255,255,.65);
+
+  --border: rgba(255,255,255,.10);
+  --accent: #42b983;
+
+  --radius: 14px;
+  --shadow: 0 10px 30px rgba(0,0,0,.25);
+
+  --chrome: rgba(15, 22, 48, 0.45);
+  --chromeBorder: rgba(255,255,255,.10);
+  --chromeBlur: 12px;
+}
+
+*{ box-sizing: border-box; }
+html, body{ height: 100%; }
+
+body{
+  margin: 0;
+  font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+  color: var(--text);
+  background:
+    radial-gradient(900px 500px at 20% 0%, rgba(66,185,131,.18), transparent 55%),
+    radial-gradient(900px 500px at 90% 10%, rgba(120,140,255,.12), transparent 60%),
+    linear-gradient(180deg, var(--bg), var(--bg2));
+}
+
+a{ color: inherit; text-decoration: none; }
+a:hover{ text-decoration: none; }
