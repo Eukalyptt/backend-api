@@ -1,6 +1,30 @@
 <script setup>
-import { RouterLink } from "vue-router";
+import { onMounted, ref } from "vue";
+import { RouterLink, useRouter } from "vue-router";
 import AppFooter from "@/components/layout/AppFooter.vue";
+import { authApi } from "@/api/auth";
+import { authUser, authReady, loadAuthUser, setAuthUser, bootstrapAuth } from "@/auth/state";
+
+const router = useRouter();
+const busy = ref(false);
+
+onMounted(async () => {
+  loadAuthUser();
+  await bootstrapAuth();
+});
+
+async function doLogout() {
+  busy.value = true;
+  try {
+    await authApi.logout();
+  } catch {
+    // ignore
+  } finally {
+    setAuthUser(null);
+    busy.value = false;
+    await router.push("/login");
+  }
+}
 </script>
 
 <template>
@@ -15,6 +39,23 @@ import AppFooter from "@/components/layout/AppFooter.vue";
             <RouterLink class="nav__link" to="/about">About</RouterLink>
             <RouterLink class="nav__link" to="/item-type">Item Types</RouterLink>
             <RouterLink class="nav__link" to="/item">Items</RouterLink>
+            <RouterLink
+              v-if="authReady && !authUser"
+              class="nav__link nav__link--cta"
+              to="/login"
+            >
+              Login
+            </RouterLink>
+
+            <button
+              v-else-if="authReady && authUser"
+              class="nav__link nav__link--cta"
+              type="button"
+              :disabled="busy"
+              @click="doLogout"
+            >
+              Logout
+            </button>
           </nav>
         </div>
       </div>
@@ -91,6 +132,7 @@ import AppFooter from "@/components/layout/AppFooter.vue";
   gap: 10px;
   flex-wrap: wrap;
   justify-content: flex-end;
+  align-items: center;
 }
 
 .nav__link {
@@ -112,6 +154,13 @@ import AppFooter from "@/components/layout/AppFooter.vue";
   color: var(--text);
   background: rgba(66,185,131,.14);
   border-color: rgba(66,185,131,.28);
+}
+
+/* ✅ väike “CTA” styling loginile */
+.nav__link--cta {
+  color: var(--text);
+  background: rgba(255,255,255,.06);
+  border-color: rgba(255,255,255,.10);
 }
 
 .main {

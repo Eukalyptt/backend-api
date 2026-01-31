@@ -49,6 +49,6 @@ module.exports = (app) => {
         .get(WishlistController.getAllWishlists);
     app.route('/wishlists/:wishlistID')
         .get(WishlistController.getByID);
-
-
+    app.route('/sessions/me')
+        .get(SessionController.me);
 }

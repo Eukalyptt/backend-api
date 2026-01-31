@@ -48,3 +48,16 @@ exports.logout = async (req, res) => {
     return res.sendStatus(200);
   });
 };
+
+exports.me = async (req, res) => {
+  if (req.session && req.session.userID) {
+    return res.status(200).json({
+      ok: true,
+      userID: req.session.userID,
+      Username: req.session.Username,
+      Email: req.session.Email,
+    });
+  }
+
+  return res.status(200).json({ ok: false });
+}

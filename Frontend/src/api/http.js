@@ -17,9 +17,13 @@ export async function api(path, options = {}) {
 
   if (res.status !== 204) {
     if (contentType.includes("application/json")) {
-      data = await res.json();
+      try {
+        data = await res.json();
+      } catch {
+        data = null;
+      }
     } else {
-      const text = await res.text();
+      const text = await res.text().catch(() => "");
       data = text ? text : null;
     }
   }
@@ -30,7 +34,10 @@ export async function api(path, options = {}) {
       (typeof data === "string" && data) ||
       `HTTP ${res.status}`;
 
-    throw new Error(message);
+    const err = new Error(message);
+    err.status = res.status;
+    err.data = data;
+    throw err;
   }
 
   return data;
