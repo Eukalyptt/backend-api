@@ -22,9 +22,18 @@ exports.getAll =
 async (req, res) => {
     const items = await db.items.findAll();
     console.log("getAll: "+items )
-    res
-        .status(200)
-        .send(items.map(({ItemID,Name}) => {return[ItemID,Name]}))
+    res.status(200).send(
+        items.map(({ ItemID, Name, ItemType, Condition, Collection, Description, Rarity, ReleaseYear }) => ([
+        ItemID,
+        Name,
+        ItemType,
+        Condition,
+        Collection,
+        Description,
+        Rarity,
+        ReleaseYear,
+        ]))
+    );
 }
 
 exports.getByID =
