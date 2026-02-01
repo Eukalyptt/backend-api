@@ -1,9 +1,22 @@
 <script>
+import { authUser } from "@/auth/state";
+import { wishlistApi } from "@/api/wishlist";
+
 export default {
   name: "ItemsTable",
   props: {
     items: { type: Array, default: () => [] },
   },
+  methods: {
+  async addToWishlist(itemID) {
+    if (!authUser.value?.ok) {
+      this.$router.push("/login");
+      return;
+    }
+
+    await wishlistApi.addItem(authUser.value.userID, itemID);
+  },
+},
 };
 </script>
 
@@ -26,6 +39,7 @@ export default {
             <th class="col-year">Release Year</th>
             <th class="col-desc">Description</th>
             <th class="col-id">ItemID</th>
+            <th class="col-actions">Actions</th>
           </tr>
         </thead>
 
@@ -48,6 +62,12 @@ export default {
 
             <td class="mono" :title="it.itemID">
               {{ it.itemID }}
+            </td>
+
+            <td class="col-actions">
+              <button type="button" @click="addToWishlist(it.itemID)">
+                Add
+              </button>
             </td>
           </tr>
         </tbody>
@@ -171,4 +191,5 @@ tbody tr:hover td {
 .col-year { min-width: 110px; }
 .col-desc { min-width: 280px; }
 .col-id   { min-width: 260px; }
+.col-actions { min-width: 120px; }
 </style>

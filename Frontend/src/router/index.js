@@ -4,6 +4,8 @@ import ItemTypeView from '../views/ItemTypeView.vue';
 import ItemsView from '../views/ItemsView.vue';
 import LoginView from '../views/LoginView.vue';
 import RegisterView from '../views/RegisterView.vue';
+import WishlistView from '../views/WishListView.vue';
+
 
 const routes = [
   { path: '/', name: 'home', component: HomeView },
@@ -11,6 +13,7 @@ const routes = [
   { path: '/item', name: 'items', component: ItemsView },
   { path: '/login', name: 'login', component: LoginView },
   { path: '/register', name: 'register', component: RegisterView},
+  { path: '/wishlist', name: 'wishlist', component: WishlistView },
 ];
 
 export default createRouter({

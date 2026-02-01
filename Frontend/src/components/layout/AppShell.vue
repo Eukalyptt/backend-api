@@ -39,6 +39,7 @@ async function doLogout() {
             <RouterLink class="nav__link" to="/about">About</RouterLink>
             <RouterLink class="nav__link" to="/item-type">Item Types</RouterLink>
             <RouterLink class="nav__link" to="/item">Items</RouterLink>
+            <RouterLink class="nav__link" to="/wishlist">Wishlist</RouterLink>
             <RouterLink
               v-if="authReady && !authUser"
               class="nav__link nav__link--cta"
