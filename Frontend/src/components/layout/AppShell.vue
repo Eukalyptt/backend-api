@@ -91,16 +91,6 @@ async function doLogout() {
   background: transparent;
 }
 
-.topbar::before{
-  content:"";
-  position:absolute;
-  inset:0;
-  background:
-    radial-gradient(800px 260px at 30% 0%, rgba(66,185,131,.20), transparent 60%),
-    linear-gradient(180deg, rgba(7,10,20,.85), rgba(7,10,20,.10));
-  pointer-events:none;
-}
-
 .topbar__inner{
   position: relative;
   height: 56px;

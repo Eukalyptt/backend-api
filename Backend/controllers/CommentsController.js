@@ -45,17 +45,37 @@ exports.getByItemID = async (req, res) => {
 
   const sort = (req.query.sort || 'newest').toLowerCase();
   const direction = sort === 'oldest' ? 'ASC' : 'DESC';
-
   const offset = (page - 1) * pageSize;
 
   const comments = await db.comments.findAll({
     where: { ItemID: itemID },
+    include: [
+      {
+        model: db.users,
+        attributes: ['userID', 'Username'],
+        required: false,
+      },
+    ],
     order: [['createdAt', direction]],
     limit: pageSize,
     offset,
   });
 
-  return res.status(200).send(comments);
+  const payload = comments.map((c) => {
+    const u = c.User || c.user || c.users || null;
+
+    return {
+      commentID: c.commentID,
+      itemID: c.ItemID,
+      userID: c.userID,
+      username: u?.Username ?? null,
+      content: c.content,
+      createdAt: c.createdAt,
+      updatedAt: c.updatedAt,
+    };
+  });
+
+  return res.status(200).send(payload);
 };
 
 exports.createForItem = async (req, res) => {
@@ -71,23 +91,35 @@ exports.createForItem = async (req, res) => {
   }
 
   const content = String(req.body.content).trim();
-
   if (content.length === 0) return res.status(400).send({ error: 'Content cannot be empty' });
   if (content.length > 2000) return res.status(400).send({ error: 'Content too long (max 2000)' });
 
-  const newComment = {
+  const createdComment = await db.comments.create({
     commentID: UUID.v7(),
     ItemID: itemID,
     userID: String(req.session.userID),
     content,
-  };
+  });
+  await createdComment.reload({
+    include: [{ model: db.users, attributes: ['userID', 'Username'], required: false }],
+  });
 
-  const createdComment = await db.comments.create(newComment);
+  const u = createdComment.User || createdComment.user || createdComment.users || null;
+
+  const payload = {
+    commentID: createdComment.commentID,
+    itemID: createdComment.ItemID,
+    userID: createdComment.userID,
+    username: u?.Username ?? null,
+    content: createdComment.content,
+    createdAt: createdComment.createdAt,
+    updatedAt: createdComment.updatedAt,
+  };
 
   return res
     .status(201)
     .location(`${Utilities.getBaseUrl(req)}/item/${itemID}/comments/${createdComment.commentID}`)
-    .send(createdComment);
+    .send(payload);
 };
 
 exports.modifyByID = async (req, res) => {

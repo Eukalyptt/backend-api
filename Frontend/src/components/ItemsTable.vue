@@ -8,15 +8,15 @@ export default {
     items: { type: Array, default: () => [] },
   },
   methods: {
-  async addToWishlist(itemID) {
-    if (!authUser.value?.ok) {
-      this.$router.push("/login");
-      return;
-    }
+    async addToWishlist(itemID) {
+      if (!authUser.value?.ok) {
+        this.$router.push("/login");
+        return;
+      }
 
-    await wishlistApi.addItem(authUser.value.userID, itemID);
+      await wishlistApi.addItem(authUser.value.userID, itemID);
+    },
   },
-},
 };
 </script>
 
@@ -38,18 +38,26 @@ export default {
             <th>Rarity</th>
             <th class="col-year">Release Year</th>
             <th class="col-desc">Description</th>
-            <th class="col-id">ItemID</th>
             <th class="col-actions">Actions</th>
           </tr>
         </thead>
 
         <tbody>
           <tr v-if="!items.length">
-            <td colspan="8" class="empty">No items found.</td>
+            <td colspan="9" class="empty">No items found.</td>
           </tr>
 
           <tr v-for="it in items" :key="it.itemID">
-            <td class="strong">{{ it.name }}</td>
+            <td class="strong">
+              <RouterLink
+                class="name-link"
+                :to="{ name: 'item-details', params: { itemID: it.itemID } }"
+                :title="it.name"
+              >
+                {{ it.name }}
+              </RouterLink>
+            </td>
+
             <td><span class="pill">{{ it.itemType }}</span></td>
             <td>{{ it.condition }}</td>
             <td>{{ it.collection }}</td>
@@ -59,11 +67,6 @@ export default {
             <td class="desc" :title="it.description">
               {{ it.description }}
             </td>
-
-            <td class="mono" :title="it.itemID">
-              {{ it.itemID }}
-            </td>
-
             <td class="col-actions">
               <button type="button" @click="addToWishlist(it.itemID)">
                 Add
@@ -127,7 +130,6 @@ thead th {
   font-size: 13px;
   letter-spacing: .2px;
   color: rgba(255,255,255,.92);
-
   background: rgba(10, 14, 26, 0.72);
   backdrop-filter: blur(12px);
   -webkit-backdrop-filter: blur(12px);
@@ -192,4 +194,13 @@ tbody tr:hover td {
 .col-desc { min-width: 280px; }
 .col-id   { min-width: 260px; }
 .col-actions { min-width: 120px; }
+
+.name-link {
+  color: rgba(255,255,255,.95);
+  text-decoration: none;
+  border-bottom: 1px solid rgba(255,255,255,.18);
+}
+.name-link:hover {
+  border-bottom-color: rgba(66,185,131,.55);
+}
 </style>

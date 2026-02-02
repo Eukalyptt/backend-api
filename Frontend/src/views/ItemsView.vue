@@ -1,5 +1,6 @@
 <script>
 import ItemsTable from "../components/ItemsTable.vue";
+import { itemsApi } from "@/api/items";
 
 export default {
   components: { ItemsTable },
@@ -15,31 +16,24 @@ export default {
     this.error = "";
 
     try {
-      const res = await fetch("http://localhost:8080/item");
-      if (!res.ok) throw new Error(`HTTP ${res.status}`);
-
-      const raw = await res.json();
+      const raw = await itemsApi.list();
       if (!Array.isArray(raw)) throw new Error("API returned non-array payload");
 
       this.items = raw.map((row) => {
-        if (!Array.isArray(row)) {
-          throw new Error("API returned unexpected row shape (expected array)");
-        }
+        if (!Array.isArray(row)) throw new Error("API returned unexpected row shape (expected array)");
 
         return {
-          itemID: row[0],
-          name: row[1],
-          itemType: row[2],
-          condition: row[3],
-          collection: row[4],
-          description: row[5],
-          rarity: row[6],
-          releaseYear: row[7],
+          itemID: String(row[0]),
+          name: String(row[1]),
+          itemType: row[2] != null ? String(row[2]) : "",
+          condition: row[3] != null ? String(row[3]) : "",
+          collection: row[4] != null ? String(row[4]) : "",
+          description: row[5] != null ? String(row[5]) : "",
+          rarity: row[6] != null ? String(row[6]) : "",
+          releaseYear: row[7] != null ? Number(row[7]) : null,
         };
       });
 
-      console.log("items raw:", raw);
-      console.log("items normalized:", this.items);
     } catch (e) {
       this.error = e.message || "Failed to load items";
     } finally {
