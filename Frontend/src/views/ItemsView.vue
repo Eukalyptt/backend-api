@@ -1,3 +1,20 @@
+<template>
+  <main>
+    <div v-if="error" class="error">
+      {{ error }}
+    </div>
+
+    <div 
+      v-else-if="loading" 
+      class="loading"
+    >
+      Loading…
+    </div>
+
+    <ItemsTable :items="items" />
+  </main>
+</template>
+
 <script>
 import ItemsTable from "../components/ItemsTable.vue";
 import { itemsApi } from "@/api/items";
@@ -20,7 +37,9 @@ export default {
       if (!Array.isArray(raw)) throw new Error("API returned non-array payload");
 
       this.items = raw.map((row) => {
-        if (!Array.isArray(row)) throw new Error("API returned unexpected row shape (expected array)");
+        if (!Array.isArray(row)) {
+          throw new Error("API returned unexpected row shape (expected array)");
+        }
 
         return {
           itemID: String(row[0]),
@@ -33,9 +52,8 @@ export default {
           releaseYear: row[7] != null ? Number(row[7]) : null,
         };
       });
-
     } catch (e) {
-      this.error = e.message || "Failed to load items";
+      this.error = e?.message || "Failed to load items";
     } finally {
       this.loading = false;
     }
@@ -43,15 +61,14 @@ export default {
 };
 </script>
 
-<template>
-  <main>
-    <div v-if="error" style="color:#ffb3b3; margin-bottom:10px;">
-      {{ error }}
-    </div>
-    <div v-else-if="loading" style="opacity:.8; margin-bottom:10px;">
-      Loading…
-    </div>
+<style scoped>
+.error {
+  color: #ffb3b3;
+  margin-bottom: 10px;
+}
 
-    <ItemsTable :items="items" />
-  </main>
-</template>
+.loading {
+  opacity: 0.8;
+  margin-bottom: 10px;
+}
+</style>

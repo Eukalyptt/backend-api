@@ -1,3 +1,51 @@
+<template>
+  <div class="login">
+    <h2 class="login__title">Login</h2>
+
+    <div class="form">
+      <label class="field">
+        <div class="field__label">Email</div>
+        <input v-model="Email" type="email" class="input" />
+      </label>
+
+      <label class="field">
+        <div class="field__label">Password</div>
+        <input v-model="Password" type="password" class="input" />
+      </label>
+
+      <div class="actions">
+        <button
+          class="btn btn--primary"
+          :disabled="loading"
+          @click="onLogin"
+        >
+          {{ loading ? "Working..." : "Login" }}
+        </button>
+
+        <button
+          class="btn"
+          :disabled="loading || !isLoggedIn"
+          @click="onLogout"
+        >
+          Logout
+        </button>
+      </div>
+
+      <div class="registerRow">
+        <span class="muted">No account?</span>
+        <RouterLink to="/register" class="pillLink">
+          Register
+        </RouterLink>
+      </div>
+
+      <div v-if="error" class="status status--error">{{ error }}</div>
+      <div v-else-if="message" class="status status--ok">{{ message }}</div>
+
+      <pre v-if="authUser" class="debug">{{ authUser }}</pre>
+    </div>
+  </div>
+</template>
+
 <script setup>
 import { computed, ref, onMounted } from "vue";
 import { useRouter, RouterLink } from "vue-router";
@@ -32,7 +80,7 @@ async function onLogin() {
       await bootstrapAuth();
       if (authUser.value) return router.push("/");
     }
-    error.value = e.message || "Login failed";
+    error.value = e?.message || "Login failed";
   } finally {
     loading.value = false;
   }
@@ -54,53 +102,111 @@ async function onLogout() {
 }
 </script>
 
-<template>
-  <div style="max-width: 420px; text-align: left;">
-    <h2 style="margin: 0 0 8px;">Login</h2>
+<style scoped>
+.login {
+  max-width: 420px;
+  text-align: left;
+}
 
-    <div style="display: grid; gap: 10px;">
-      <label>
-        <div style="opacity:.8; margin-bottom: 6px;">Email</div>
-        <input v-model="Email" type="email" style="width: 100%; padding: 10px; border-radius: 10px;" />
-      </label>
+.login__title {
+  margin: 0 0 8px;
+}
 
-      <label>
-        <div style="opacity:.8; margin-bottom: 6px;">Password</div>
-        <input v-model="Password" type="password" style="width: 100%; padding: 10px; border-radius: 10px;" />
-      </label>
+.form {
+  display: grid;
+  gap: 10px;
+}
 
-      <div style="display: flex; gap: 10px;">
-        <button
-          :disabled="loading"
-          @click="onLogin"
-          style="flex: 1; padding: 10px; border-radius: 10px;"
-        >
-          {{ loading ? "Working..." : "Login" }}
-        </button>
+.field__label {
+  opacity: 0.8;
+  margin-bottom: 6px;
+}
 
-        <button
-          :disabled="loading || !isLoggedIn"
-          @click="onLogout"
-          style="padding: 10px; border-radius: 10px;"
-        >
-          Logout
-        </button>
-      </div>
+.input {
+  width: 100%;
+  padding: 10px;
+  border-radius: 10px;
 
-      <div style="display:flex; justify-content:space-between; align-items:center; margin-top: 6px;">
-        <span style="opacity:.8;">No account?</span>
-        <RouterLink
-          to="/register"
-          style="padding: 8px 12px; border-radius: 999px; border: 1px solid rgba(255,255,255,.12); color: inherit; text-decoration: none;"
-        >
-          Register
-        </RouterLink>
-      </div>
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.92);
+  outline: none;
+}
 
-      <div v-if="error" style="color: #ffb3b3;">{{ error }}</div>
-      <div v-else-if="message" style="color: #b9f6ca;">{{ message }}</div>
+.input:focus {
+  border-color: rgba(66, 185, 131, 0.45);
+  box-shadow: 0 0 0 4px rgba(66, 185, 131, 0.12);
+}
 
-      <pre v-if="authUser" style="white-space: pre-wrap;">{{ authUser }}</pre>
-    </div>
-  </div>
-</template>
+.actions {
+  display: flex;
+  gap: 10px;
+}
+
+.btn {
+  padding: 10px;
+  border-radius: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.92);
+  cursor: pointer;
+}
+
+.btn--primary {
+  flex: 1;
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.registerRow {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-top: 6px;
+}
+
+.muted {
+  opacity: 0.8;
+}
+
+.pillLink {
+  padding: 8px 12px;
+  border-radius: 999px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  color: inherit;
+  text-decoration: none;
+}
+
+.pillLink:hover {
+  background: rgba(255, 255, 255, 0.06);
+  border-color: rgba(255, 255, 255, 0.18);
+}
+
+.status {
+  margin-top: 2px;
+}
+
+.status--error {
+  color: #ffb3b3;
+}
+
+.status--ok {
+  color: #b9f6ca;
+}
+
+.debug {
+  white-space: pre-wrap;
+  margin: 0;
+  padding: 10px;
+  border-radius: 12px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  background: rgba(0, 0, 0, 0.25);
+}
+</style>

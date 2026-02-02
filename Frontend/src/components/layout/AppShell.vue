@@ -1,32 +1,3 @@
-<script setup>
-import { onMounted, ref } from "vue";
-import { RouterLink, useRouter } from "vue-router";
-import AppFooter from "@/components/layout/AppFooter.vue";
-import { authApi } from "@/api/auth";
-import { authUser, authReady, loadAuthUser, setAuthUser, bootstrapAuth } from "@/auth/state";
-
-const router = useRouter();
-const busy = ref(false);
-
-onMounted(async () => {
-  loadAuthUser();
-  await bootstrapAuth();
-});
-
-async function doLogout() {
-  busy.value = true;
-  try {
-    await authApi.logout();
-  } catch {
-    // ignore
-  } finally {
-    setAuthUser(null);
-    busy.value = false;
-    await router.push("/login");
-  }
-}
-</script>
-
 <template>
   <div class="shell">
     <header class="topbar">
@@ -71,6 +42,35 @@ async function doLogout() {
     <AppFooter />
   </div>
 </template>
+
+<script setup>
+import { onMounted, ref } from "vue";
+import { RouterLink, useRouter } from "vue-router";
+import AppFooter from "@/components/layout/AppFooter.vue";
+import { authApi } from "@/api/auth";
+import { authUser, authReady, loadAuthUser, setAuthUser, bootstrapAuth } from "@/auth/state";
+
+const router = useRouter();
+const busy = ref(false);
+
+onMounted(async () => {
+  loadAuthUser();
+  await bootstrapAuth();
+});
+
+async function doLogout() {
+  busy.value = true;
+  try {
+    await authApi.logout();
+  } catch {
+    // ignore
+  } finally {
+    setAuthUser(null);
+    busy.value = false;
+    await router.push("/login");
+  }
+}
+</script>
 
 <style scoped>
 .shell {
@@ -147,7 +147,6 @@ async function doLogout() {
   border-color: rgba(66,185,131,.28);
 }
 
-/* ✅ väike “CTA” styling loginile */
 .nav__link--cta {
   color: var(--text);
   background: rgba(255,255,255,.06);

@@ -1,3 +1,57 @@
+<template>
+  <main class="page">
+    <h1 class="title">My Wishlist</h1>
+
+    <div v-if="error" class="error">
+      {{ error }}
+    </div>
+
+    <div v-if="loading" class="loading">Loading…</div>
+
+    <div v-else>
+      <p v-if="items.length === 0" class="empty">
+        Your wishlist is empty.
+      </p>
+
+      <ul v-else class="list">
+        <li v-for="it in items" :key="it.ItemID" class="card">
+          <div class="card__title">
+            {{ it.Name }}
+          </div>
+
+          <div class="card__meta">
+            <span>{{ it.ItemType }}</span> •
+            <span>{{ it.Rarity }}</span> •
+            <span>{{ it.ReleaseYear }}</span>
+          </div>
+
+          <div class="card__desc">
+            {{ it.Description }}
+          </div>
+
+          <div class="card__added">
+            Added: {{ formatDate(it.addedAt) }}
+          </div>
+
+          <button type="button" class="btn" @click="remove(it.ItemID)">
+            Remove
+          </button>
+        </li>
+      </ul>
+
+      <button
+        v-if="items.length"
+        type="button"
+        class="btn btn--danger"
+        :disabled="deleting"
+        @click="deleteAll"
+      >
+        {{ deleting ? "Deleting..." : "Delete wishlist" }}
+      </button>
+    </div>
+  </main>
+</template>
+
 <script>
 import { authApi } from "@/api/auth";
 import { wishlistApi } from "@/api/wishlist";
@@ -48,80 +102,104 @@ export default {
       }
     },
     async deleteAll() {
-        const input = window.prompt(
-            "This will permanently delete your entire wishlist.\n\nType DELETE to confirm."
-        );
+      const input = window.prompt(
+        "This will permanently delete your entire wishlist.\n\nType DELETE to confirm."
+      );
 
-        if ((input || "").trim().toUpperCase() !== "DELETE") return;
+      if ((input || "").trim().toUpperCase() !== "DELETE") return;
 
-        this.deleting = true;
-        try {
-            await wishlistApi.deleteWishlist(this.userID);
-            this.items = [];
-        } catch (e) {
-            this.error = e?.message || "Failed to delete wishlist";
-        } finally {
-            this.deleting = false;
-        }
+      this.deleting = true;
+      try {
+        await wishlistApi.deleteWishlist(this.userID);
+        this.items = [];
+      } catch (e) {
+        this.error = e?.message || "Failed to delete wishlist";
+      } finally {
+        this.deleting = false;
+      }
     },
   },
 };
 </script>
+<style scoped>
+.page {
+  max-width: 920px;
+  margin: 0 auto;
+}
 
-<template>
-  <main>
-    <h1 style="margin-top:0;">My Wishlist</h1>
+.title {
+  margin-top: 0;
+}
 
-    <div v-if="error" style="color:#ffb3b3; margin-bottom:10px;">
-      {{ error }}
-    </div>
+.error {
+  color: #ffb3b3;
+  margin-bottom: 10px;
+}
 
-    <div v-if="loading" style="opacity:.8;">Loading…</div>
+.loading {
+  opacity: 0.8;
+}
 
-    <div v-else>
-      <p v-if="items.length === 0" style="opacity:.85;">
-        Your wishlist is empty.
-      </p>
+.empty {
+  opacity: 0.85;
+}
 
-      <ul v-else style="list-style:none; padding:0; display:grid; gap:12px;">
-        <li
-          v-for="it in items"
-          :key="it.ItemID"
-          style="border:1px solid rgba(255,255,255,.10); border-radius:14px; padding:12px;"
-        >
-          <div style="font-weight:800; margin-bottom:6px;">
-            {{ it.Name }}
-          </div>
+.list {
+  list-style: none;
+  padding: 0;
+  margin: 0;
+  display: grid;
+  gap: 12px;
+}
 
-          <div style="opacity:.8; margin-bottom:8px;">
-            <span>{{ it.ItemType }}</span> •
-            <span>{{ it.Rarity }}</span> •
-            <span>{{ it.ReleaseYear }}</span>
-          </div>
+.card {
+  border: 1px solid rgba(255, 255, 255, 0.1);
+  border-radius: 14px;
+  padding: 12px;
+  background: rgba(255, 255, 255, 0.03);
+}
 
-          <div style="opacity:.9; margin-bottom:8px;">
-            {{ it.Description }}
-          </div>
+.card__title {
+  font-weight: 800;
+  margin-bottom: 6px;
+}
 
-          <div style="opacity:.75; margin-bottom:10px;">
-            Added: {{ formatDate(it.addedAt) }}
-          </div>
+.card__meta {
+  opacity: 0.8;
+  margin-bottom: 8px;
+}
 
-          <button type="button" @click="remove(it.ItemID)">
-            Remove
-          </button>
-        </li>
-      </ul>
+.card__desc {
+  opacity: 0.9;
+  margin-bottom: 8px;
+}
 
-      <button
-        v-if="items.length"
-        type="button"
-        :disabled="deleting"
-        style="margin-top:14px; border:1px solid rgba(255,140,140,.5);"
-        @click="deleteAll">
-        {{ deleting ? "Deleting..." : "Delete wishlist" }}
-    </button>
+.card__added {
+  opacity: 0.75;
+  margin-bottom: 10px;
+}
 
-    </div>
-  </main>
-</template>
+.btn {
+  appearance: none;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: rgba(255, 255, 255, 0.06);
+  color: rgba(255, 255, 255, 0.92);
+  border-radius: 10px;
+  padding: 8px 10px;
+  cursor: pointer;
+}
+
+.btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.1);
+}
+
+.btn:disabled {
+  opacity: 0.6;
+  cursor: not-allowed;
+}
+
+.btn--danger {
+  margin-top: 14px;
+  border-color: rgba(255, 140, 140, 0.5);
+}
+</style>

@@ -1,7 +1,3 @@
-<script setup>
-const year = new Date().getFullYear();
-</script>
-
 <template>
   <footer class="footer">
     <div class="container">
@@ -9,7 +5,7 @@ const year = new Date().getFullYear();
         <div class="footer__side footer__side--left"></div>
 
         <div class="footer__center">
-          <span class="muted">© CS2 Pood {{ year }}</span>
+          <span class="muted">© CS2 Shop {{ year }}</span>
         </div>
 
         <div class="footer__side footer__side--right">
@@ -21,6 +17,10 @@ const year = new Date().getFullYear();
     </div>
   </footer>
 </template>
+
+<script setup>
+const year = new Date().getFullYear();
+</script>
 
 <style scoped>
 .container {

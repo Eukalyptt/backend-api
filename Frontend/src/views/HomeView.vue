@@ -5,7 +5,7 @@ import { RouterLink } from "vue-router";
 <template>
   <div class="home">
     <h1 class="title">Dashboard</h1>
-    <p class="sub">Quick entry points to manage data.</p>
+    <p class="sub">Quick entry points to view data.</p>
 
     <div class="grid">
       <RouterLink class="card" to="/item-type">
@@ -16,11 +16,6 @@ import { RouterLink } from "vue-router";
       <RouterLink class="card" to="/item">
         <h3>Items</h3>
         <p>Browse and maintain items.</p>
-      </RouterLink>
-
-      <RouterLink class="card" to="/about">
-        <h3>About</h3>
-        <p>Project info and links.</p>
       </RouterLink>
     </div>
   </div>
